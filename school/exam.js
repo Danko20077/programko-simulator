@@ -99,11 +99,12 @@ export function mountExam(root,opts){
   let draft='',lastStage='',lastText='',forgiven=false;
   const wrapper=element('section','ex-layout'),mapPanel=element('div','ex-room');
   const canvas=element('canvas','ex-map');canvas.setAttribute('aria-label','Učebna s procházejícím učitelem. Tvoje místo '+(s.seatId+1)+'.');
+  const mapFrame=element('div','ex-map-frame');mapFrame.append(canvas);
   const strip=element('div','ex-watch'),eye=element('span','ex-eye'),watchLabel=element('span'),countdown=element('progress');
   eye.setAttribute('aria-hidden','true');countdown.max=1500;countdown.setAttribute('aria-label','Čas na schování chatu');
   watchLabel.setAttribute('role','status');strip.append(eye,watchLabel,countdown);
   const roomCaption=element('div','ex-caption','PC Lab · místo '+(s.seatId+1));
-  mapPanel.append(roomCaption,canvas,strip);
+  mapPanel.append(roomCaption,mapFrame,strip);
   const sheet=element('section','ex-sheet');wrapper.append(mapPanel,sheet);root.replaceChildren(wrapper);
   const layout=root.closest('.game-layout')||wrapper;
   sheet.addEventListener('pointerdown',event=>{
@@ -188,6 +189,7 @@ export function mountExam(root,opts){
     };
   }
   function updateChat(){
+    chat.dataset.open=String(s.chat);
     cheat.textContent=s.chat?'Schovat chat':s.earned?'Otevřít chat':'Opisovat · '+s.taps+' / '+tapCost(s);
     chat.hidden=!s.earned;chatText.textContent=s.chat?questions[s.paper[s.page]].gap.answer:'Nápověda uložena';
     chatToggle.textContent=s.chat?'Skrýt':'Číst';
