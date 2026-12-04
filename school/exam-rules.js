@@ -1,4 +1,4 @@
-import questions from './questions.json' with {type:'json'};
+import questions from './questions.js';
 
 export {questions};
 export const seats = [112,262].flatMap(y => [106,170,234].map(x => ({x,y})));

@@ -25,6 +25,10 @@ body.playing .site-head{display:none}.page.game-page{padding:0;width:100%;max-wi
 @media(max-width:405px){.brand{font-size:19px}.topbar nav{gap:9px;font-size:13px}.topbar,.page{padding-inline:12px}.game-page{padding-inline:0}.playbar{flex-wrap:wrap}.play-status{order:3;flex:1 0 100%;text-align:center}.play-status:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+textarea,input:not([type=button]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+button,a,select{touch-action:manipulation}
+
 /* The cover shows the room and the object used in the selected lesson. */
 .setup-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(18px,2.4vw,48px);align-items:stretch}
 .setup-cover.blackboard{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(24px,3vw,60px);box-shadow:inset 0 0 0 1px #ffffff18,0 6px 0 #c4b391;background:radial-gradient(ellipse at 80% 75%,#4a7159,transparent 72%),#244a3a}
@@ -83,4 +87,26 @@ body.playing .site-head{display:none}.page.game-page{padding:0;width:100%;max-wi
   .cover-copy .mode-ico{width:40px;height:40px}.cover-copy .ico{scale:.82}
   .setup-cover h1{margin:0;width:100%;font-size:clamp(37px,7vw,48px)}.cover-copy p{grid-column:span 2;font-size:15px;margin-top:3px;max-width:none}
   .setup-sheet{gap:13px}.setup-cast.cast-link{min-height:48px;padding:5px 9px}.hero-option .hero-state{font-size:10px}
+}
+
+@media(max-width:720px){
+  .page{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  .topbar{height:52px}.topbar nav a{min-height:44px;display:grid;place-items:center}.topbar .gear{width:44px}
+  .home-grid{gap:14px}.home-grid .blackboard{min-height:0;padding:16px 18px}
+  .home-grid .blackboard h1{font-size:clamp(34px,10.5vw,54px);width:73%;line-height:.95}
+  .home-grid .board-art{height:78px;top:8px;right:9px;width:28%}
+  .home-grid .medal{width:65px;height:65px}.home-grid .medal .sprite{transform:scale(1.25)}
+  .home-grid .chalkline{display:none}.home-grid .hero-bottom{margin-top:8px}
+  .home-grid .hero-bottom button{padding:7px 12px;min-height:44px}.home-grid .cast-link{margin-top:9px}
+  .home-grid .menu-stack{gap:7px}.home-grid .mode-card{min-height:52px;padding:8px 11px;gap:11px}
+  .home-grid .mode-ico{width:37px;height:37px}.home-grid .mode-ico .ico{scale:.75}
+  .home-grid .mode-card strong{font-size:22px}.home-grid .mode-card small{font-size:12px;line-height:1.25}
+  .section-head h2{font-size:25px}.home-grid .section-head{margin:0 0 8px}
+  .page.game-page{padding:0}
+  .playbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:4px max(9px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left));padding-top:max(4px,env(safe-area-inset-top))}
+  .play-name small{font-size:10px}.play-name strong{font-size:21px}.watch{font-size:22px}
+  .play-right{grid-column:2;grid-row:1;gap:4px}.playbar .pause-btn{min-width:44px;min-height:44px;font-size:17px}
+  .play-status{grid-column:1/-1}.play-status:empty,.game-layout:not([data-mode="0"]) .play-status{display:none}
+  .overlay-ui .actions button,.result-line button,.setup-sheet select{min-height:44px}
+  .setup-sheet select,.field input,.field select{font-size:16px}
 }

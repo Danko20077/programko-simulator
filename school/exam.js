@@ -99,9 +99,13 @@ export function mountExam(root,opts){
   const roomCaption=element('div','ex-caption','PC Lab · místo '+(s.seatId+1));
   mapPanel.append(roomCaption,canvas,strip);
   const sheet=element('section','ex-sheet');wrapper.append(mapPanel,sheet);root.replaceChildren(wrapper);
+  const layout=root.closest('.game-layout')||wrapper;
+  sheet.addEventListener('pointerdown',event=>{
+    if(document.activeElement===editor && event.target.closest('.ex-actions button,.ex-chat button,.ex-hide-ime'))event.preventDefault();
+  });
   function header(text,title){
+    wrapper.classList.remove('ex-writing','ex-typing','ex-keyboard');
     sheet.replaceChildren(element('div','ex-tag',text),element('h2','ex-title',title));
-    wrapper.classList.remove('ex-typing');
   }
   function startClock(){
     if(phase==='write' && !paused && !dead){clockBase=s.time;activeAt=performance.now();opts.setClockRunning(true);}
@@ -188,23 +192,41 @@ export function mountExam(root,opts){
     viewport();
   }
   function viewport(){
-    const h=window.visualViewport?.height??innerHeight;
-    wrapper.classList.toggle('ex-keyboard',wrapper.classList.contains('ex-typing') && h<600);
-    wrapper.style.setProperty('--ex-view',Math.round(h)+'px');
+    const view=window.visualViewport;
+    const h=Math.round(view?.height??innerHeight);
+    const compact=wrapper.classList.contains('ex-typing') && h<620;
+    const entering=compact && !wrapper.classList.contains('ex-keyboard');
+    wrapper.classList.toggle('ex-keyboard',compact);
+    wrapper.classList.toggle('ex-short',h<315);
+    layout.style.setProperty('--ex-view',h+'px');
+    layout.style.setProperty('--ex-top',Math.round(view?.offsetTop??0)+'px');
+    if(entering)requestAnimationFrame(()=>{
+      const question=sheet.querySelector('.ex-question'),gap=question?.querySelector('mark');
+      if(gap && question.clientHeight)question.scrollTop+=gap.getBoundingClientRect().top-question.getBoundingClientRect().top-question.clientHeight/2;
+    });
   }
   window.visualViewport?.addEventListener('resize',viewport);
+  window.visualViewport?.addEventListener('scroll',viewport);
+  window.addEventListener('resize',viewport);
+  viewport();
   function write(message=''){
     phase='write';const q=questions[s.paper[s.page]],index=s.page+1;
     opts.status('Úloha '+index+' / '+s.paper.length);
     header('PÍSEMKA · ÚLOHA '+index+' Z '+s.paper.length,q.title);
+    wrapper.classList.add('ex-writing');
+    const question=element('div','ex-question'),answerPanel=element('div','ex-answer');
+    question.append(...Array.from(sheet.children));
     const prompt=element('p','ex-prompt',q.prompt),code=element('pre','ex-code');
     const [before,after]=paperText(q,'\u0000').split('\u0000');
     const gap=element('mark','','___');gap.setAttribute('aria-label','mezera');code.append(before,gap,after);
-    const label=element('label','ex-field');
-    label.append(element('span','ex-label',placeholder[opts.practice?0:opts.tier]));
+    const field=element('div','ex-field'),fieldHead=element('div','ex-field-head');
+    const label=element('label','ex-label',placeholder[opts.practice?0:opts.tier]);
+    label.htmlFor='exam-answer';
     editor=element('textarea','ex-editor');editor.rows=2;editor.maxLength=4096;editor.spellcheck=false;editor.value=draft;
     editor.setAttribute('autocapitalize','off');editor.setAttribute('autocomplete','off');editor.setAttribute('autocorrect','off');
-    editor.setAttribute('aria-label','Řešení v C');label.append(editor);
+    editor.id='exam-answer';editor.setAttribute('aria-label','Řešení v C');
+    const hideKeyboard=button('Skrýt klávesnici','ex-hide-ime',()=>editor.blur());
+    fieldHead.append(label,hideKeyboard);field.append(fieldHead,editor);
     editor.oninput=()=>{draft=editor.value;submit.disabled=!draft.trim();};
     editor.onfocus=()=>typing(true);
     editor.onblur=()=>requestAnimationFrame(()=>{
@@ -234,7 +256,8 @@ export function mountExam(root,opts){
     submit=button('Odevzdat','ex-primary',handIn);submit.disabled=!draft.trim();
     const bar=element('div','ex-actions');bar.append(cheat);if(call)bar.append(call);bar.append(submit);
     notice=element('p','ex-notice',message);notice.setAttribute('role','status');
-    sheet.append(prompt,code,label,symbols,chat,notice,bar);updateChat();startClock();cancelAnimationFrame(frame);draw();
+    question.append(prompt,code);answerPanel.append(field,symbols,chat,notice,bar);sheet.append(question,answerPanel);
+    updateChat();startClock();cancelAnimationFrame(frame);draw();
   }
   function handIn(){
     if(!tick() || !draft.trim())return;
@@ -290,7 +313,9 @@ export function mountExam(root,opts){
     if(dead)return;dead=true;cancelAnimationFrame(frame);cancelGrade?.();
     if(!s.caught)stopSound();
     resize.disconnect();room.removeEventListener('load',assetLoaded);portrait.removeEventListener('load',assetLoaded);
-    window.visualViewport?.removeEventListener('resize',viewport);wrapper.remove();
+    window.visualViewport?.removeEventListener('resize',viewport);
+    window.visualViewport?.removeEventListener('scroll',viewport);
+    window.removeEventListener('resize',viewport);wrapper.remove();
   }
   brief();return {pause,resume,dispose};
 }

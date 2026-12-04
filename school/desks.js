@@ -233,6 +233,7 @@ export function mountAttendance(root, opts) {
 export function mountGrading(root, opts) {
   const s = newGrading(opts);
   let page = 0, reader = false, enlarged = false, forgiven = 0, lastForgiven = false;
+  let showRows = false;
   let hint = '', drag = null, suppressClick = false, finished = false;
   const ui = surface(root, opts, press);
   const current = () => s.marks.length;
@@ -271,7 +272,8 @@ export function mountGrading(root, opts) {
     const f = current() ? feedback() : null;
     ui.html(`<div class="ds-grading"><div class="ds-gradehead"><div><p class="ds-kicker">Sešit ${current() + 1} / ${s.names.length}</p>
         <h2>${esc(s.names[current()])}</h2></div><i class="ds-bookicon" aria-hidden="true"></i></div>
-      <div class="ds-wood"><section class="ds-ledger"><h3>Skalníkův zápisník</h3>
+      <div class="ds-wood"><section class="ds-ledger" data-expanded="${showRows}"><div class="ds-ledgertitle"><h3>Skalníkův zápisník</h3>
+        <button class="ds-class-toggle" data-key="rows" aria-expanded="${showRows}">${showRows ? 'Skrýt seznam' : 'Jména na listu'}</button></div>
         <div class="ds-ledgerhead"><span>Jméno</span><strong>+</strong><strong>−</strong></div>${rows}
         <small>List ${start / 4 + 1} / ${Math.ceil(s.names.length / 4)}</small></section>
       <section class="ds-notebook" style="--cover:${covers[current() % covers.length]}"><h3>${esc(notes[page][0])}</h3>
@@ -324,7 +326,8 @@ export function mountGrading(root, opts) {
       return;
     }
     if (key === 'next' || key === 'prev') return turn(key === 'next' ? 1 : -1);
-    if (key === 'read') { reader = true; enlarged = false; }
+    if (key === 'rows') showRows = !showRows;
+    else if (key === 'read') { reader = true; enlarged = false; }
     else if (key === 'close') { reader = enlarged = false; }
     else if (key === 'zoom' && reader) enlarged = !enlarged;
     else if (key.startsWith('mark-') && !reader) {

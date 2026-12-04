@@ -70,8 +70,8 @@ export function mountCollection(root, opts) {
   const events = new AbortController();
   const listen = (el, name, fn) => el.addEventListener(name, fn, {signal:events.signal});
   const local = selector => root.querySelector(selector);
-  const controls = 'Pohyb šipkami nebo klávesami WASD.' +
-    (matchMedia('(any-pointer: coarse)').matches ? ' Na dotykové obrazovce táhni prstem po učebně.' : '');
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const controls = touch ? 'Pohyb tažením kdekoli po mapě.' : 'Pohyb šipkami nebo klávesami WASD.';
   root.innerHTML = `<div class="collection">
     <div class="collection-field">
       <canvas class="collection-room" tabindex="0" aria-label="${practice?'Cvičná učebna':ROOMS[room]}. Dojdi k sešitům. ${controls}"></canvas>
@@ -81,7 +81,7 @@ export function mountCollection(root, opts) {
       <div class="collection-ice" hidden><div><strong>Zamrznutí</strong><small>Klepni na ledovou vločku.</small></div>
         <button type="button" aria-label="Rozmrazit">❄</button></div>
     </div>
-    <p class="collection-hint">Dojdi k sešitům na lavicích. ${controls}</p>
+    <p class="collection-hint">${touch ? 'Táhni prstem a dojdi k sešitům.' : 'Dojdi k sešitům na lavicích. '+controls}</p>
   </div>`;
   const field = local('.collection-field'), canvas = local('.collection-room'), ctx = canvas.getContext('2d');
   const stick = local('.collection-stick'), knob = stick.firstElementChild, counter = local('.collection-count');
@@ -158,12 +158,13 @@ export function mountCollection(root, opts) {
     ctx.translate(left,top);
     ctx.scale(scale,scale);
     if (background.naturalWidth) ctx.drawImage(background,0,0,map.width,map.height);
+    const coverSize = touch && width<720 ? .8 : .59;
     let remaining;
     for (let i=0;i<map.seats.length;i++) {
       const s = map.seats[i], picked = run.picked[i], color = covers[i%covers.length];
       if (picked<0) {
         remaining = s;
-        book(ctx,s.x,s.y,(i%3-1)*Math.PI*7/180,.59,color);
+        book(ctx,s.x,s.y,(i%3-1)*Math.PI*7/180,coverSize,color);
       }
     }
     if (atlas.naturalWidth) {
@@ -177,7 +178,7 @@ export function mountCollection(root, opts) {
     for (let i=0;i<map.seats.length;i++) {
       if (run.picked[i]<0) continue;
       const t = (run.ticks-run.picked[i])/11, s = map.seats[i];
-      if (t<1) book(ctx,s.x+(run.x-s.x)*t,s.y+(run.y-16-s.y)*t-Math.sin(t*Math.PI)*18,-t*.244,(1-t)*.59,covers[i%6]);
+      if (t<1) book(ctx,s.x+(run.x-s.x)*t,s.y+(run.y-16-s.y)*t-Math.sin(t*Math.PI)*18,-t*.244,(1-t)*coverSize,covers[i%6]);
     }
     ctx.restore();
     if (remaining && run.count===map.seats.length-1)

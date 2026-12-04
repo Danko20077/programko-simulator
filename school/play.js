@@ -70,6 +70,7 @@ function mount(g,factory){
   const sub=title+(g.plan.length>1?' · '+(g.index+1)+' / '+g.plan.length:'');
   show('<section id="layout" class="game-layout"><header class="playbar"><div class="play-name"><div><small>'+esc(sub)+'</small><strong>'+modes[mode].name+'</strong></div></div><div class="play-status" id="playstatus"></div><div class="play-right"><span id="watch" class="watch" aria-label="Herní čas">'+time(g.total+g.fines)+'</span><button class="pause-btn" id="pause" aria-label="Pozastavit hru">Ⅱ</button></div></header><div class="lesson-root" id="lesson"></div></section>','game-page');
   const current=()=>game===g&&g.lessonToken===token&&['live','paused'].includes(g.phase);
+  get('layout').dataset.mode=mode;
   if(document.fullscreenEnabled){
     const full=document.createElement('button');full.className='pause-btn';full.type='button';
     full.textContent='⛶';full.setAttribute('aria-label','Přepnout celou obrazovku');full.title='Celá obrazovka';

@@ -116,7 +116,9 @@ button.collection-zoom {
 @media (max-width: 640px) {
   .collection-field {height: clamp(260px, 56svh, 580px);}
   .collection-count {font-size: 12px;}
-  .collection-hint {font-size: 12px;}
+  .game-layout[data-mode="0"] {height:100dvh;min-height:0;}
+  .lesson-root:has(> .collection){min-height:0}
+  .collection-hint {font-size:13px;text-align:center;padding:8px 10px max(8px,env(safe-area-inset-bottom));background:#f6f5e9;border-top:1px solid #bec9b7}
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .collection-field {height: max(215px, 58svh);}

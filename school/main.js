@@ -3,6 +3,15 @@ import {app,get,read,save,unlocked,activeHero,dayBest,tint,sprite,icon,back,esc,
 import {primeSound} from './sound.js';
 let engine,launchId=0;
 
+// Keep native caret, selection handles and paste in editable fields.
+for(const name of ['copy','cut'])document.addEventListener(name,event=>event.preventDefault(),true);
+document.addEventListener('contextmenu',event=>{
+  if(!event.target.closest('input,textarea,a[href]'))event.preventDefault();
+});
+document.addEventListener('dragstart',event=>{
+  if(event.dataTransfer?.types.includes('text/plain'))event.preventDefault();
+},true);
+
 const short=['Skalník','Sedlík','Dželo','Max'];
 const menuButton=(m,detail,attr)=>'<button class="mode-card '+(m===4?'day':'')+'" '+attr+'>'+icon(m)+'<span><strong>'+modes[m].name+'</strong><small>'+detail+'</small></span><i class="arr" aria-hidden="true">›</i></button>';
 function navigate(hash){if(location.hash==='#'+hash)render();else location.hash=hash;}

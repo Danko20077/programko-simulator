@@ -157,3 +157,31 @@
   .ds-slip {padding-top:12px;padding-bottom:12px}
   .ds-ledgerhead span {font-size:9px}
 }
+.ds-class-toggle{display:none}
+@media(max-width:670px){
+  .lesson-root>.ds{padding:10px max(9px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}
+  .ds-desk{gap:9px}.ds-slip{padding:13px 15px 13px 23px}.ds-slip .ds-primary{margin:11px 0}
+  .ds-row{min-height:48px}.ds-presence strong{font-size:15px}
+  .ds-pages button,.ds-notebook .ds-pages button,.ds-readertools .ds-pages button{width:46px;min-height:44px}
+  .ds-idcard button,.ds-readerhead button,.ds-zoom{min-height:44px}
+  .ds-gradehead{padding:2px 3px 8px}.ds-gradehead h2{font-size:27px}
+  .ds-wood{grid-template-columns:1fr;gap:8px;padding:8px}
+  .ds-notebook{grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:8px 10px;border-width:2px 2px 2px 7px}
+  .ds-notebook h3{margin:0;font-size:19px;align-self:center}
+  .ds-notebook .ds-pages{grid-row:1;grid-column:2;align-self:center;gap:6px;margin:0}
+  .ds-notebook .ds-preview{grid-column:1/-1;align-items:stretch}
+  .ds-preview .ds-leaf{max-width:none;width:100%;height:100px;aspect-ratio:auto}
+  .ds-preview .ds-leaf b{font-size:17px;top:8%;left:13%}
+  .ds-preview .ds-leaf code{font-size:16px;top:39%;left:13%}
+  .ds-preview .ds-leaf>span{font-size:14px;top:66%;left:13%}
+  .ds-preview .ds-zoomlink{align-self:flex-end;margin:6px 1px 2px;font-size:12px}
+  .ds-ledger{padding:6px 10px;background:var(--ds-paper)}
+  .ds-ledgertitle{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .ds-ledgertitle h3{margin:0;font-size:19px}
+  .ds-ledgertitle .ds-class-toggle{display:block;font-size:12px;min-height:44px;border:0;text-decoration:underline;background:transparent}
+  .ds-ledgerhead,.ds-student{grid-template-columns:minmax(0,1fr) 56px 56px}
+  .ds-student{flex:auto;min-height:52px}.ds-student>span,.ds-student strong{font-size:15px}
+  .ds-ledgerhead{min-height:22px;padding-block:0}.ds-sign span{width:42px;height:40px}
+  .ds-ledger[data-expanded=false] .ds-student:not(.current),.ds-ledger[data-expanded=false] small{display:none}
+  .ds-gradefeedback{padding:9px 3px 0}.ds-gradefeedback h3{font-size:19px}
+}
