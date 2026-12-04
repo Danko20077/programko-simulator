@@ -244,7 +244,7 @@ export function mountExam(root,opts){
     label.htmlFor='exam-answer';
     editor=element('textarea','ex-editor');editor.rows=2;editor.maxLength=4096;editor.spellcheck=false;editor.value=draft;
     editor.setAttribute('autocapitalize','off');editor.setAttribute('autocomplete','off');editor.setAttribute('autocorrect','off');
-    editor.id='exam-answer';editor.setAttribute('aria-label','Řešení v C');
+    editor.id='exam-answer';
     const hideKeyboard=button('Skrýt klávesnici','ex-hide-ime',()=>editor.blur());
     fieldHead.append(label,hideKeyboard);field.append(fieldHead,editor);
     editor.oninput=()=>{draft=editor.value;submit.disabled=!draft.trim();};

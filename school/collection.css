@@ -123,3 +123,7 @@ button.collection-zoom {
 @media (max-height: 500px) and (orientation: landscape) {
   .collection-field {height: max(215px, 58svh);}
 }
+
+.collection-count {background:#174637;color:#fff1c8;box-shadow:0 2px 0 #68847584}
+.collection-field {background-color:#d6dfcd}
+.collection-zoom {background-color:#fff8df;border-color:#819881}

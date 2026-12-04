@@ -117,3 +117,19 @@
   .ex-reading .ex-map{width:48px}
   .ex-layout:not(.ex-reading) .ex-map{width:min(100%,calc(var(--ex-view,100dvh) * .46))}
 }
+
+/* Keep the warning, writing area and reference code visually distinct at either map size. */
+.ex-room {background:#dce7d7;border-color:#a6bcaa}
+.ex-sheet {border-color:#bdc4ad;box-shadow:2px 3px 0 #c6c5a9}
+.ex-watch {background:#e8f4e3;color:#245539;box-shadow:inset 3px 0 currentColor}
+.ex-watch[data-state=turning] {background:#ffe5a0;color:#6b4609}
+.ex-watch[data-state=watching] {background:#ffcfbf;color:#7a2c20}
+.ex-eye {width:15px;height:10px;border:1.5px solid currentColor;border-radius:65% 30%;transform:rotate(12deg);display:grid;place-items:center}
+.ex-eye::after {content:"";width:4px;height:4px;border-radius:50%;background:currentColor}
+.ex-code {background:#eaf0e5;border-color:#40816a;color:#173c31}
+.ex-code mark {background:#ffd479;color:#1b3d30}
+.ex-editor:focus {border-color:#297458;outline:2px solid #b1d0ad;outline-offset:0}
+.ex-cheat {border-color:#c49c50;background:#ffdea0;color:#614615}
+.ex-sheet .ex-primary {background:#18513f;color:#fffdf1}
+.ex-chat {background:#e2efe6;border-color:#719b83}
+.ex-map-frame:focus-visible {outline:3px solid #bd7a10}

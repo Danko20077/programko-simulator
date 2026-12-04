@@ -185,3 +185,16 @@
   .ds-ledger[data-expanded=false] .ds-student:not(.current),.ds-ledger[data-expanded=false] small{display:none}
   .ds-gradefeedback{padding:9px 3px 0}.ds-gradefeedback h3{font-size:19px}
 }
+
+.ds {--ds-green:#1c5a45;--ds-ink:#19392f;--ds-muted:#475d50;--ds-paper:#fffbef;--ds-rust:#8a3d2c}
+.ds-slip,.ds-screen,.ds-result {border-color:#aab8a3}
+.ds .ds-primary {background:var(--ds-green)}
+.ds-screenbar {background:#214e58}
+.ds-cols {background:#e2ece4;color:#39594a}
+.ds-row.checked {box-shadow:inset 3px 0 #408262}
+.ds-row.wrong {box-shadow:inset 3px 0 #b26043}
+.ds-student.current {background:#e8efdb}
+.ds-sign.active.plus span {background:#c9e6d3;border:1px solid #87aa93}
+.ds-sign.active.minus span {background:#f6ddcb;border:1px solid #c49477}
+.ds-sign.marked.plus span {background:var(--ds-green)}
+.ds-sign.marked.minus span {background:var(--ds-rust)}

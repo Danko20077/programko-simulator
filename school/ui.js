@@ -1,4 +1,4 @@
-import {HEROES,modes,targets,category} from './day.js';
+import {HEROES,targets,category} from './day.js';
 import {format} from '../v1/catalog.js';
 import {leaderboardOrigin} from './config.js';
 
@@ -28,7 +28,7 @@ export function unlocked(i){
 export const activeHero=()=>{const h=read('web-hero',0);return Number.isInteger(h)&&h>=0&&h<HEROES.length&&unlocked(h)?h:0;};
 export const tint=['#cbdac1','#b7d8e1','#e4c19b','#d4c8dd'];
 export const sprite=(i,big=false)=>'<span class="'+(big?'big':'badgeface')+'" style="--tint:'+tint[i]+'" aria-hidden="true"><i class="sprite" style="--hero:'+i+'"></i></span>';
-export const icon=i=>'<span class="mode-ico" aria-hidden="true" style="--tint:'+['#eed298','#bfdacd','#dcd9b4','#d9cbe0','#c7dabd'][i]+'"><i class="ico '+modes[i].icon+'"></i></span>';
+export const icon=i=>'<span class="mode-ico" aria-hidden="true" style="--icon-position:'+i*25+'%"></span>';
 export const back='<a class="backlink" href="#herna">‹ Herna</a>';
 export const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 export function options(items){return items.map((name,i)=>'<option value="'+i+'">'+esc(name)+'</option>').join('');}

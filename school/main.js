@@ -13,10 +13,10 @@ document.addEventListener('dragstart',event=>{
 },true);
 
 const short=['Skalník','Sedlík','Dželo','Max'];
-const menuButton=(m,detail,attr)=>'<button class="mode-card '+(m===4?'day':'')+'" '+attr+'>'+icon(m)+'<span><strong>'+modes[m].name+'</strong><small>'+detail+'</small></span><i class="arr" aria-hidden="true">›</i></button>';
+const menuButton=(m,detail,attr)=>'<button class="mode-card '+(m===4?'day':'')+'" '+attr+'>'+icon(m)+'<span><strong>'+modes[m].name+'</strong><small>'+detail+'</small></span><i class="arr" aria-hidden="true">→</i></button>';
 function navigate(hash){if(location.hash==='#'+hash)render();else location.hash=hash;}
 function heroBoard(footer){
-  return '<div class="blackboard"><h1>Programko<b>Simulator</b></h1><div class="board-art" aria-hidden="true"><div class="medal"><i class="sprite"></i></div><i class="ico book art-book"></i><span class="chalk-code">{ C }</span></div><div class="chalkline"></div>'+footer+'</div>';
+  return '<div class="blackboard game-cover"><h1>Programko <b>Simulator</b></h1>'+footer+'</div>';
 }
 function home(guide=false){
   const h=activeHero();
@@ -196,10 +196,22 @@ function settings(){
 const cache=new Map(),pending=new Map();
 export function invalidateBoard(cat){cache.delete(cat);}
 function board(){
-  show('<div class="narrow">'+back+'<div class="panel"><h1>Žebříčky</h1><p class="lead">Deset nejrychlejších hráčů v každé kategorii.</p><div class="filters"><label class="field">Režim<select id="bm">'+options(modes.map(m=>m.name))+'</select></label><label class="field">Kategorie<select id="bt"></select></label><label class="field">Postava<select id="bh">'+options(['Celkově',...HEROES])+'</select></label></div><table class="list"><thead><tr><th>Pořadí</th><th>Hráč</th><th>Postava</th><th>Čas</th></tr></thead><tbody id="rows"></tbody></table><p id="boardmsg" class="lead" role="status"></p><button class="btn" id="reload" hidden>Načíst znovu</button></div></div>');
+  const boardIntro=staticOnly?'Tady najdeš osobní rekordy z tohoto prohlížeče. Společný žebříček zatím není připojený.':'Deset nejrychlejších hráčů v každé kategorii.';
+  show('<div class="narrow">'+back+'<div class="panel board-panel"><h1>Žebříčky</h1><p class="lead">'+boardIntro+'</p><div class="filters"><label class="field">Režim<select id="bm">'+options(modes.map(m=>m.name))+'</select></label><label class="field">Kategorie<select id="bt"></select></label><label class="field">Postava<select id="bh">'+options(['Celkově',...HEROES])+'</select></label></div><table class="list"><thead><tr><th>Pořadí</th><th>Hráč</th><th>Postava</th><th>Čas</th></tr></thead><tbody id="rows"></tbody></table><p id="boardmsg" class="lead" role="status"></p><button class="btn" id="reload" hidden>Načíst znovu</button></div></div>');
   const bm=get('bm'),bt=get('bt'),bh=get('bh'),msg=get('boardmsg');let requestId=0;
+  function showScores(scores,emptyMessage){
+    get('rows').innerHTML=scores.map((entry,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(entry.nick)+'</td><td>'+esc(short[entry.hero])+'</td><td>'+time(entry.ms)+'</td></tr>').join('');
+    msg.textContent=scores.length?'':emptyMessage;
+  }
   async function load(){
     const id=++requestId,cat=category(+bm.value,+bt.value);get('rows').replaceChildren();get('reload').hidden=true;msg.textContent='Načítám pořadí…';
+    if(staticOnly){
+      const selected=Number(bh.value);
+      const scores=HEROES.map((_,hero)=>({hero,nick:'Ty',ms:best(cat,hero)}))
+        .filter(row=>row.ms!==null && (!selected || row.hero===selected-1)).sort((a,b)=>a.ms-b.ms);
+      showScores(scores,'Pro tento výběr ještě nemáš dokončený běh.');
+      return;
+    }
     try{
       let row=cache.get(cat);
       if(!row||Date.now()-row.at>60000){
@@ -207,9 +219,7 @@ function board(){
         row=await pending.get(cat);
       }
       if(!msg.isConnected||id!==requestId)return;
-      const scores=row.boards[+bh.value];
-      get('rows').innerHTML=scores.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.nick)+'</td><td>'+esc(short[x.hero])+'</td><td>'+time(x.ms)+'</td></tr>').join('');
-      msg.textContent=scores.length?'':'Zatím bez výsledku. První čas může být tvůj.';
+      showScores(row.boards[+bh.value],'Zatím bez výsledku. První čas může být tvůj.');
     }catch(err){if(!msg.isConnected||id!==requestId)return;msg.textContent=err.message;get('reload').hidden=false;}
   }
   const filters=read('web-board',{});bm.value=String(modes[filters?.mode]?filters.mode:0);

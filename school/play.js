@@ -1,5 +1,5 @@
 import {HEROES,modes,choices,lessons,category,lessonSeed,penalty,practiceHints,unlockFor} from './day.js';
-import {get,show,api,read,save,joy,time,unlocked,setBest,best,esc} from './ui.js';
+import {get,show,api,read,save,joy,time,unlocked,setBest,best,esc,icon} from './ui.js';
 import {primeSound,cue,stopSound} from './sound.js';
 
 let game=null;
@@ -68,7 +68,7 @@ function mount(g,factory){
   g.phase='live';g.current=0;g.since=null;g.wantsClock=true;g.errors=0;g.frozen=false;g.iceAt=10000+Math.random()*10000;
   const title=g.cfg.practice?'Cvičný školní den':g.cfg.mode===4?choices(4)[g.cfg.tier]:choices(mode)[tier];
   const sub=title+(g.plan.length>1?' · '+(g.index+1)+' / '+g.plan.length:'');
-  show('<section id="layout" class="game-layout"><header class="playbar"><div class="play-name"><div><small>'+esc(sub)+'</small><strong>'+modes[mode].name+'</strong></div></div><div class="play-status" id="playstatus"></div><div class="play-right"><span id="watch" class="watch" aria-label="Herní čas">'+time(g.total+g.fines)+'</span><button class="pause-btn" id="pause" aria-label="Pozastavit hru">Ⅱ</button></div></header><div class="lesson-root" id="lesson"></div></section>','game-page');
+  show('<section id="layout" class="game-layout"><header class="playbar"><div class="play-name">'+icon(mode)+'<div><small>'+esc(sub)+'</small><strong>'+modes[mode].name+'</strong></div></div><div class="play-status" id="playstatus"></div><div class="play-right"><span id="watch" class="watch" aria-label="Herní čas">'+time(g.total+g.fines)+'</span><button class="pause-btn" id="pause" aria-label="Pozastavit hru">Ⅱ</button></div></header><div class="lesson-root" id="lesson"></div></section>','game-page');
   const current=()=>game===g&&g.lessonToken===token&&['live','paused'].includes(g.phase);
   get('layout').dataset.mode=mode;
   if(document.fullscreenEnabled){
@@ -102,7 +102,7 @@ function completeLesson(g,out){
   if(g.index+1===g.plan.length||out.caught||(!out.success&&!(g.cfg.mode===4&&g.cfg.tier===3)))return result(g,!g.failed);
   g.index++;g.phase='between';const next=g.plan[g.index];
   if(next.mode===0)g.roster=undefined;
-  show('<div class="narrow panel"><p class="info">'+(g.cfg.practice?'Cvičný školní den':esc(choices(4)[g.cfg.tier]))+' · '+(g.index+1)+' / '+g.plan.length+'</p><h1>'+modes[next.mode].name+'</h1><p class="lead">'+(g.cfg.practice?practiceHints[next.mode]:modes[next.mode].detail)+'</p><div class="personal"><span>Dosavadní čas s tresty</span><strong>'+time(g.total+g.fines)+'</strong></div><div class="actions"><button class="primary" id="next">Pokračovat →</button><button id="stop">Ukončit den</button></div></div>');
+  show('<div class="narrow panel lesson-slip">'+icon(next.mode)+'<p class="info">'+(g.cfg.practice?'Cvičný školní den':esc(choices(4)[g.cfg.tier]))+' · '+(g.index+1)+' / '+g.plan.length+'</p><h1>'+modes[next.mode].name+'</h1><p class="lead">'+(g.cfg.practice?practiceHints[next.mode]:modes[next.mode].detail)+'</p><div class="personal"><span>Dosavadní čas s tresty</span><strong>'+time(g.total+g.fines)+'</strong></div><div class="actions"><button class="primary" id="next">Pokračovat →</button><button id="stop">Ukončit den</button></div></div>');
   get('next').onclick=async()=>{if(g.phase!=='between')return;g.phase='loading';get('next').disabled=true;try{const maker=await component(next.mode);if(g===game)mount(g,maker);}catch(err){if(g===game)loadError(g,err);}};
   get('stop').onclick=()=>requestExit(()=>g.onReturn(g.cfg));
 }
@@ -134,7 +134,7 @@ function result(g,won){
   const record=eligible&&setBest(g.cat,cfg.hero,ms);
   if(won)cue('finish');
   if(fresh)save('web-unlocked-'+unlock,true);
-  show('<div class="narrow panel"><p class="info">'+(cfg.practice?'Cvičný školní den':modes[cfg.mode].name+' · '+choices(cfg.mode)[cfg.tier])+'</p><h1>'+(won?(cfg.practice?'Návod dokončen':'Hotovo!'):'Pokus skončil')+'</h1><strong class="result-time">'+time(ms)+'</strong><div class="result-line"><span>Aktivní hra</span><strong>'+time(g.total)+'</strong></div><div class="result-line"><span>Časové tresty</span><strong>+'+(g.fines/1000)+' s</strong></div>'+(eligible?'<div class="result-line"><span>'+(record?'Nový osobní rekord':'Osobní rekord')+'</span><strong>'+time(best(g.cat,cfg.hero))+'</strong></div>':'')+(fresh?'<p class="lead"><strong>Nová postava: '+HEROES[unlock]+'</strong></p>':'')+(g.review.length?'<details><summary>Projít chyby po řádcích</summary></details>':'')+'<p id="upload" class="info" role="status"></p><button class="btn" id="retry-send" hidden>Odeslat znovu</button><div class="actions"><button id="again" class="primary">'+(cfg.practice?'Do herny':'Hrát znovu')+'</button><button id="leave">'+(cfg.practice?'Zopakovat návod':'Zpět k výběru')+'</button>'+(cfg.ranked?'<button id="leader">Žebříčky</button>':'')+'</div></div>');
+  show('<div class="narrow panel lesson-slip result-slip">'+icon(cfg.mode)+'<p class="info">'+(cfg.practice?'Cvičný školní den':modes[cfg.mode].name+' · '+choices(cfg.mode)[cfg.tier])+'</p><h1>'+(won?(cfg.practice?'Návod dokončen':'Hotovo!'):'Pokus skončil')+'</h1><strong class="result-time">'+time(ms)+'</strong><div class="result-line"><span>Aktivní hra</span><strong>'+time(g.total)+'</strong></div><div class="result-line"><span>Časové tresty</span><strong>+'+(g.fines/1000)+' s</strong></div>'+(eligible?'<div class="result-line"><span>'+(record?'Nový osobní rekord':'Osobní rekord')+'</span><strong>'+time(best(g.cat,cfg.hero))+'</strong></div>':'')+(fresh?'<p class="lead"><strong>Nová postava: '+HEROES[unlock]+'</strong></p>':'')+(g.review.length?'<details><summary>Projít chyby po řádcích</summary></details>':'')+'<p id="upload" class="info" role="status"></p><button class="btn" id="retry-send" hidden>Odeslat znovu</button><div class="actions"><button id="again" class="primary">'+(cfg.practice?'Do herny':'Hrát znovu')+'</button><button id="leave">'+(cfg.practice?'Zopakovat návod':'Zpět k výběru')+'</button>'+(cfg.ranked?'<button id="leader">Žebříčky</button>':'')+'</div></div>');
   if(g.review.length){
     const details=document.querySelector('details');
     const lines=g.review.flatMap(entry=>{
