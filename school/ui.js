@@ -1,0 +1,61 @@
+import {HEROES,modes} from './day.js';
+import {format} from '../v1/game.js';
+import {leaderboardOrigin} from './config.js';
+
+export const app=document.getElementById('app');
+export const get=id=>document.getElementById(id);
+export function read(key,fallback=null){
+  try{const item=localStorage.getItem('programko:'+key);return item===null?fallback:JSON.parse(item);}
+  catch{return fallback;}
+}
+export function save(key,value){try{localStorage.setItem('programko:'+key,JSON.stringify(value));}catch{}}
+export const unlocked=i=>i===0||read('web-unlocked-'+i)===true;
+export const activeHero=()=>{const h=read('web-hero',0);return Number.isInteger(h)&&h>=0&&h<HEROES.length&&unlocked(h)?h:0;};
+export const tint=['#cbdac1','#b7d8e1','#e4c19b','#d4c8dd'];
+export const sprite=(i,big=false)=>'<span class="'+(big?'big':'badgeface')+'" style="--tint:'+tint[i]+'" aria-hidden="true"><i class="sprite" style="--hero:'+i+'"></i></span>';
+export const icon=i=>'<span class="mode-ico" aria-hidden="true" style="--tint:'+['#eed298','#bfdacd','#dcd9b4','#d9cbe0','#c7dabd'][i]+'"><i class="ico '+modes[i].icon+'"></i></span>';
+export const back='<a class="backlink" href="#herna">‹ Herna</a>';
+export const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+export function options(items){return items.map((name,i)=>'<option value="'+i+'">'+esc(name)+'</option>').join('');}
+export function joy(){
+  const v=read('web-stick')??{};
+  const bounded=(n,lo,hi,fallback)=>Number.isFinite(n)?Math.min(hi,Math.max(lo,n)):fallback;
+  return {x:bounded(v.x,0,1,.5),y:bounded(v.y,0,1,1),size:bounded(v.size,63,131,90)};
+}
+export function best(cat,hero){
+  const value=read('pb:'+cat+':'+hero);
+  return Number.isFinite(value)&&value>=0?Math.round(value):null;
+}
+export function setBest(cat,hero,ms){
+  const old=best(cat,hero);
+  if(old===null||ms<old){save('pb:'+cat+':'+hero,ms);return true;}
+  return false;
+}
+export const time=format;
+export const staticOnly=!leaderboardOrigin && location.hostname.endsWith('.github.io');
+let browserPlayer;
+export function show(html,cls=''){
+  document.body.classList.toggle('playing',cls==='game-page');
+  app.className='page '+cls;app.innerHTML=html;window.scrollTo(0,0);
+}
+export async function api(path,data){
+  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),14000);
+  try{
+    if(staticOnly)throw Error('Společné žebříčky čekají na připojení herního serveru. Trénink a osobní rekordy už fungují.');
+    const url=new URL('/api/'+path,leaderboardOrigin||location.origin);
+    const cross=url.origin!==location.origin;
+    if(cross&&data){
+      const key='web-player:'+new URL('../',import.meta.url).pathname+':'+url.origin;
+      browserPlayer??=read(key)||crypto.randomUUID();save(key,browserPlayer);
+      data={...data,player:browserPlayer};
+    }
+    const response=await fetch(url,data?{method:'POST',credentials:cross?'omit':'same-origin',headers:{'Content-Type':cross?'text/plain;charset=UTF-8':'application/json'},body:JSON.stringify(data),signal:ctrl.signal}:{signal:ctrl.signal});
+    if(!response.headers.get('Content-Type')?.includes('application/json'))throw Error('Žebříčky potřebují herní server. Trénink je dostupný i bez něj.');
+    const body=await response.json();
+    if(!response.ok)throw Error(body.error||'Server neodpověděl.');
+    return body;
+  }catch(err){
+    if(err.name==='AbortError'||err instanceof TypeError)throw Error('Server není dostupný. Zkus to znovu nebo zvol trénink.');
+    throw err;
+  }finally{clearTimeout(timeout);}
+}
