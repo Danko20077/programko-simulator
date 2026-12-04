@@ -46,8 +46,14 @@ function drawRoom(canvas,s) {
   const p=route(s),{x,y}=position(p);
   const face=s.stage==='distracted'?seats[s.mumbler].x:s.stage==='away'?position(p+s.dir).x:s.seat.x;
   const pose=Math.round(p/3.5)%8;
+  const mini=canvas.clientWidth<100;
+  const zoom=mini?Math.max(1,90/canvas.clientWidth):1;
+  if(mini){
+    ellipse(c,x,y,17*zoom,9*zoom,'#fff6dd');
+    ellipse(c,x,y,13*zoom,6*zoom,'#9b5525');
+  }
   if(portrait.naturalWidth){
-    c.save();c.translate(x,y);c.scale(face>=x?1:-1,1);
+    c.save();c.translate(x,y);c.scale(face>=x?zoom:-zoom,zoom);
     c.drawImage(portrait,pose*120,0,120,144,-20,-34,40,48);c.restore();
   }
   tag(c,'TY',s.seat.x,s.seat.y+19,27,'#285641','#fffde8');
@@ -256,7 +262,8 @@ export function mountExam(root,opts){
     submit=button('Odevzdat','ex-primary',handIn);submit.disabled=!draft.trim();
     const bar=element('div','ex-actions');bar.append(cheat);if(call)bar.append(call);bar.append(submit);
     notice=element('p','ex-notice',message);notice.setAttribute('role','status');
-    question.append(prompt,code);answerPanel.append(field,symbols,chat,notice,bar);sheet.append(question,answerPanel);
+    question.append(prompt,code);answerPanel.append(field,symbols,notice);
+    sheet.append(question,answerPanel,chat,bar);
     updateChat();startClock();cancelAnimationFrame(frame);draw();
   }
   function handIn(){
