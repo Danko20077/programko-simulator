@@ -207,7 +207,11 @@ export function mountAttendance(root, opts) {
     const completed = s.completed, mistakes = s.mistakes;
     if (!attendanceInput(s, action)) return;
     actions.push(action);
-    if (s.mistakes > mistakes && opts.mistake?.() === true) forgiven++;
+    if (s.mistakes > mistakes) {
+      if (opts.mistake?.() === true) forgiven++;
+      opts.cue?.('wrong');
+    } else if (s.completed !== completed || s.stage === 'done') opts.cue?.('stamp');
+    else if (action === input.take) opts.cue?.('pickup');
     if (s.completed !== completed) { confirmation = true; confirmFor(900); }
     render();
   }
@@ -309,7 +313,7 @@ export function mountGrading(root, opts) {
   function turn(direction) {
     const next = page + direction;
     if (next < 0 || next >= s.pageCount) return;
-    page = next; hint = ''; render();
+    page = next; hint = ''; opts.cue?.('page'); render();
   }
   function press(key) {
     if (finished) return;
@@ -330,6 +334,7 @@ export function mountGrading(root, opts) {
       else {
         const previous = s.mistakes;
         gradeInput(s, Number(match[2]));
+        opts.cue?.(s.mistakes > previous ? 'wrong' : 'grade');
         lastForgiven = s.mistakes > previous && opts.mistake?.() === true;
         if (lastForgiven) forgiven++;
         page = 0; hint = '';

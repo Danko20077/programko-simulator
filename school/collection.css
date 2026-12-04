@@ -40,7 +40,7 @@
 }
 .collection-stick {
   position: absolute;
-  display: grid;
+  display: none;
   place-items: center;
   border-radius: 50%;
   transform: translate(-50%, -50%);
@@ -85,7 +85,11 @@ button.collection-zoom {
   color: #284739;
   cursor: pointer;
 }
-.collection-zoom.collection-zoom-left {right: auto; left: 9px;}
+.collection-stick.active {display: grid;}
+@media (pointer: coarse) {
+  .collection-stick {display: grid;}
+  .collection-zoom.collection-zoom-left {right: auto; left: 9px;}
+}
 .collection-zoom canvas {display: block; width: 49px; height: 49px;}
 .collection-zoom span {font: 700 11px/1.15 system-ui, sans-serif;}
 .collection-hint {margin: 0; padding: 9px 13px; font-size: 13px; line-height: 1.4; color: #476050;}

@@ -1,15 +1,30 @@
-import {HEROES,modes} from './day.js';
-import {format} from '../v1/game.js';
+import {HEROES,modes,targets,category} from './day.js';
+import {format} from '../v1/catalog.js';
 import {leaderboardOrigin} from './config.js';
 
 export const app=document.getElementById('app');
 export const get=id=>document.getElementById(id);
+const sessionValues=new Map();
 export function read(key,fallback=null){
+  if(sessionValues.has(key))return sessionValues.get(key);
   try{const item=localStorage.getItem('programko:'+key);return item===null?fallback:JSON.parse(item);}
   catch{return fallback;}
 }
-export function save(key,value){try{localStorage.setItem('programko:'+key,JSON.stringify(value));}catch{}}
-export const unlocked=i=>i===0||read('web-unlocked-'+i)===true;
+export function save(key,value){
+  try{localStorage.setItem('programko:'+key,JSON.stringify(value));sessionValues.delete(key);}
+  catch{sessionValues.set(key,value);}
+}
+export function dayBest(tier){
+  const scores=HEROES.map((_,hero)=>best(category(4,tier),hero)).filter(ms=>ms>0);
+  return scores.length?Math.min(...scores):null;
+}
+export function unlocked(i){
+  if(i===0)return true;
+  if(!Number.isInteger(i)||i<1||i>=HEROES.length)return false;
+  if(read('web-unlocked-'+i)===true)return true;
+  const record=dayBest(i-1);
+  return record!==null && record<=targets[i-1];
+}
 export const activeHero=()=>{const h=read('web-hero',0);return Number.isInteger(h)&&h>=0&&h<HEROES.length&&unlocked(h)?h:0;};
 export const tint=['#cbdac1','#b7d8e1','#e4c19b','#d4c8dd'];
 export const sprite=(i,big=false)=>'<span class="'+(big?'big':'badgeface')+'" style="--tint:'+tint[i]+'" aria-hidden="true"><i class="sprite" style="--hero:'+i+'"></i></span>';

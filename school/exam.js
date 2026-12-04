@@ -1,4 +1,5 @@
 import {questions,seats,paperText,createExam,advanceExam,examAction,tapCost,markExam,passed,position,route,verifiedGap} from './exam-rules.js';
+import {primeSound,cue,prepareSteps,footstep,speak,stopSound} from './sound.js';
 
 const stages={away:'Je dál',turning:'Otáčí se',watching:'Dívá se',distracted:'Je odlákán'};
 const levels=['Lehká','Střední','Těžká'];
@@ -56,45 +57,6 @@ function drawRoom(canvas,s) {
     tag(c,first?'Hmm…':'Pojď sem, broučku!',bx,who.y-22,bw,'#fffdf3','#243e36');
   }
 }
-function examSound(enabled){
-  let ctx,ended=false,voice,stride=0,alternate=false,previous=null;
-  const buffers=new Map(),names=['shoe-step','classroom-distraction','skalka-k-tabuli'];
-  function start(){
-    const Context=window.AudioContext||window.webkitAudioContext;
-    if(!enabled || !Context || ended)return;
-    if(!ctx){
-      try{ctx=new Context();}catch{return;}
-      for(const name of names)fetch(here(name+'.wav')).then(r=>r.arrayBuffer()).then(buf=>ctx.decodeAudioData(buf))
-        .then(b=>buffers.set(name,b)).catch(()=>{});
-    }
-    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
-  }
-  function play(name,volume=1,pan=0,rate=1){
-    if(!ctx || ended || !buffers.has(name) || ctx.state!=='running')return;
-    const src=ctx.createBufferSource(),gain=ctx.createGain();
-    src.buffer=buffers.get(name);src.playbackRate.value=rate;gain.gain.value=volume;
-    src.connect(gain);
-    if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;gain.connect(p);p.connect(ctx.destination);}
-    else gain.connect(ctx.destination);
-    src.start();return src;
-  }
-  function quiet(){previous=null;stride=0;if(voice){voice.stop();voice=null;}}
-  return {
-    start,quiet,
-    say(name){quiet();voice=play(name);},
-    walk(s){
-      if(s.stage==='distracted'||s.stage==='turning'){previous=null;return;}
-      const {x,y}=position(route(s)),dx=x-s.seat.x,dy=y-s.seat.y;
-      stride+=previous?Math.hypot(x-previous.x,y-previous.y):20;previous={x,y};
-      if(stride>=20){stride%=20;alternate=!alternate;play(names[0],.92/(1+Math.hypot(dx,dy)/85),Math.max(-.95,Math.min(.95,dx/58)),alternate?1.04:.94);}
-    },
-    close(caught){
-      ended=true;
-      if(caught && voice){setTimeout(()=>ctx.close().catch(()=>{}),3000);}
-      else {quiet();ctx?.close().catch(()=>{});}
-    }
-  };
-}
 // Each submission owns a fresh local interpreter. Termination also stops non-yielding C.
 function grade(q,answer,done){
   let worker,deadline,index=0,out='',closed=false;
@@ -123,9 +85,10 @@ export function mountExam(root,opts){
   if(!document.getElementById('exam-styles')){
     const link=element('link');link.id='exam-styles';link.rel='stylesheet';link.href=here('exam.css');document.head.append(link);
   }
-  const s=createExam(opts),sound=examSound(opts.sound);
+  const s=createExam(opts);
   const actions=[],review=[];
   let phase='brief',paused=false,dead=false,activeAt=0,clockBase=0,frame=0,cancelGrade=null,pending=null;
+  let stepDue=0,leftShoe=false;
   let editor,cheat,chat,chatText,chatToggle,call,submit,symbols,notice,unwatch=false;
   let draft='',lastStage='',lastText='',forgiven=false;
   const wrapper=element('section','ex-layout'),mapPanel=element('div','ex-room');
@@ -144,11 +107,19 @@ export function mountExam(root,opts){
     if(phase==='write' && !paused && !dead){clockBase=s.time;activeAt=performance.now();opts.setClockRunning(true);}
   }
   function elapsed(){return clockBase+Math.max(0,Math.floor(performance.now()-activeAt));}
-  function stopClock(){opts.setClockRunning(false);sound.quiet();}
+  function startSound(){primeSound(opts.sound);prepareSteps();}
+  function stopClock(){opts.setClockRunning(false);stepDue=0;stopSound();}
+  function walk(){
+    if(s.stage==='distracted'||s.stage==='turning'){stepDue=0;return;}
+    if(s.time<stepDue)return;
+    const {x,y}=position(route(s));
+    footstep(x-s.seat.x,y-s.seat.y,leftShoe);
+    leftShoe=!leftShoe;stepDue=s.time+20/s.speed;
+  }
   function finish(caught=false){
     if(dead || phase==='end')return;
     stopClock();phase='end';cancelAnimationFrame(frame);
-    if(caught)sound.say('skalka-k-tabuli');
+    if(caught)speak('skalka-k-tabuli');
     opts.finish({success:passed(s),caught,actions,review});
   }
   function tick(){
@@ -170,7 +141,7 @@ export function mountExam(root,opts){
   }
   function draw(){
     if(dead || paused)return;
-    if(phase==='write'){if(!tick())return;sound.walk(s);}
+    if(phase==='write'){if(!tick())return;walk();}
     drawRoom(canvas,s);watch();
     if(phase==='write')frame=requestAnimationFrame(draw);
   }
@@ -185,13 +156,13 @@ export function mountExam(root,opts){
     sheet.append(element('p','ex-copy',body),element('p','ex-copy','Když je Skalník daleko, klepni '+cost+' na Opisovat. Jakmile se otočí, máš 1,5 sekundy na schování chatu. Přistižení ukončí písemku. Psát můžeš kdykoli.'));
     const perk=['','Sedlíkovi se první chyba promíjí.','Skalník si Džela všimne z větší dálky.','Max může každých 6 sekund rozptýlit učitele na 2 sekundy.'][s.hero];
     if(perk)sheet.append(element('p','ex-perk',perk));
-    sheet.append(button('Začít psát','ex-primary',()=>{if(!paused && !dead){sound.start();write();}}));draw();
+    sheet.append(button('Začít psát','ex-primary',()=>{if(!paused && !dead){startSound();write();}}));draw();
   }
   function toggleChat(kind){
     if(!tick())return;
     if(!examAction(s,s.time,kind)){if(s.caught)finish(true);return;}
     actions.push([s.time,kind]);
-    if(kind==='call')sound.say('classroom-distraction');
+    if(kind==='call')speak('classroom-distraction');
     updateChat();watch();
   }
   function immediateHide(b){
@@ -269,7 +240,7 @@ export function mountExam(root,opts){
     if(!tick() || !draft.trim())return;
     const q=questions[s.paper[s.page]],answer=draft;
     if(s.chat){examAction(s,s.time,'hide');actions.push([s.time,'hide']);}
-    stopClock();phase='checking';cancelAnimationFrame(frame);
+    stopClock();cue('page');phase='checking';cancelAnimationFrame(frame);
     header('PÍSEMKA · ÚLOHA '+(s.page+1),'Opravuji písemku');
     sheet.append(element('p','ex-copy','Zkouším tvůj program na testovacích vstupech.'));
     draw();cancelGrade=grade(q,answer,(ok,message)=>{
@@ -286,7 +257,7 @@ export function mountExam(root,opts){
     const number=s.page+1;
     phase='mark';actions.push([s.time,'answer',answer]);
     const firstForgiven=!ok && s.hero===1 && s.wrong===0;
-    markExam(s,ok);
+    markExam(s,ok);cue(ok?'grade':'wrong');
     if(!ok){
       forgiven=opts.mistake()===true || firstForgiven;
       const details=['Úloha '+number+' · '+q.title,q.prompt,'Tvoje řešení',paperText(q,answer),message,'Vzorové řešení'];
@@ -312,12 +283,13 @@ export function mountExam(root,opts){
     if(dead || !paused || phase==='end')return;
     paused=false;wrapper.inert=false;
     if(pending){const fn=pending;pending=null;fn();return;}
-    if(phase==='write'){sound.start();startClock();}
+    if(phase==='write'){startSound();startClock();}
     draw();
   }
   function dispose(){
     if(dead)return;dead=true;cancelAnimationFrame(frame);cancelGrade?.();
-    sound.close(s.caught);resize.disconnect();room.removeEventListener('load',assetLoaded);portrait.removeEventListener('load',assetLoaded);
+    if(!s.caught)stopSound();
+    resize.disconnect();room.removeEventListener('load',assetLoaded);portrait.removeEventListener('load',assetLoaded);
     window.visualViewport?.removeEventListener('resize',viewport);wrapper.remove();
   }
   brief();return {pause,resume,dispose};

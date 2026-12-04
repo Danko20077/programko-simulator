@@ -1,4 +1,4 @@
-import {HEROES,ROOMS} from '../v1/game.js';
+import {HEROES,ROOMS} from '../v1/catalog.js';
 
 export const modes = [
   {name:'Sběr sešitů', detail:'Projdi učebnu a posbírej sešity z lavic.', icon:'book'},

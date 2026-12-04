@@ -132,6 +132,14 @@
 .ds-readertools .ds-pages span {align-self:start}
 .ds-readertools .ds-zoom {grid-area:1/1;justify-self:center;align-self:end;margin-top:13px;font-size:12px;background:var(--ds-blue);border:0;color:white;min-width:100px;padding:5px 9px}
 .ds .ds-readerhelp {margin-top:7px;text-align:center}
+@media(min-width:1000px){
+  .lesson-root>.ds{padding:clamp(20px,3.6vh,48px) 0;font-size:clamp(16px,1vw,23px)}
+  .ds-desk,.ds-grading{max-width:min(89vw,1550px)}.ds-register{max-width:min(72vw,1110px)}
+  .ds-reader,.ds-result{max-width:min(74vw,1080px)}
+  .ds .ds-kicker,.ds-cols,.ds-ledgerhead span{font-size:clamp(11px,.8vw,16px)}.ds .ds-slip>p:not(.ds-kicker),.ds .ds-crumb,.ds .ds-registerhint{font-size:clamp(14px,1vw,21px)}
+  .ds h2{font-size:clamp(31px,2.6vw,58px)}.ds h3{font-size:clamp(25px,1.9vw,44px)}
+  .ds-viewport{height:min(64dvh,840px)}.ds-preview .ds-leaf{max-width:clamp(180px,16vw,330px)}
+}
 @container(min-width:595px) {
   .ds-desk {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
   .ds-scene {align-self:center}
