@@ -99,7 +99,7 @@ export function mountExam(root,opts){
   let draft='',lastStage='',lastText='',forgiven=false;
   const wrapper=element('section','ex-layout'),mapPanel=element('div','ex-room');
   const canvas=element('canvas','ex-map');canvas.setAttribute('aria-label','Učebna s procházejícím učitelem. Tvoje místo '+(s.seatId+1)+'.');
-  const mapFrame=element('div','ex-map-frame');mapFrame.append(canvas);
+  const mapFrame=element('button','ex-map-frame');mapFrame.type='button';mapFrame.append(canvas);
   const strip=element('div','ex-watch'),eye=element('span','ex-eye'),watchLabel=element('span'),countdown=element('progress');
   eye.setAttribute('aria-hidden','true');countdown.max=1500;countdown.setAttribute('aria-label','Čas na schování chatu');
   watchLabel.setAttribute('role','status');strip.append(eye,watchLabel,countdown);
@@ -107,6 +107,18 @@ export function mountExam(root,opts){
   mapPanel.append(roomCaption,mapFrame,strip);
   const sheet=element('section','ex-sheet');wrapper.append(mapPanel,sheet);root.replaceChildren(wrapper);
   const layout=root.closest('.game-layout')||wrapper;
+  canvas.id='exam-classroom';
+  mapFrame.setAttribute('aria-controls',canvas.id);
+  function setMapSize(expanded){
+    wrapper.classList.toggle('ex-reading',!expanded);
+    mapFrame.setAttribute('aria-expanded',String(expanded));
+    mapFrame.title=expanded?'Zmenšit učebnu a přečíst zadání':'Zvětšit učebnu';
+    mapFrame.setAttribute('aria-label',mapFrame.title);
+    if(!expanded)sheet.querySelector('.ex-question')?.scrollTo(0,0);
+  }
+  setMapSize(!matchMedia('(max-width:670px), (pointer:coarse)').matches);
+  mapFrame.onpointerdown=e=>{if(document.activeElement===editor)e.preventDefault();};
+  mapFrame.onclick=()=>setMapSize(wrapper.classList.contains('ex-reading'));
   sheet.addEventListener('pointerdown',event=>{
     if(document.activeElement===editor && event.target.closest('.ex-actions button,.ex-chat button,.ex-hide-ime'))event.preventDefault();
   });
@@ -208,7 +220,7 @@ export function mountExam(root,opts){
     wrapper.classList.toggle('ex-short',h<315);
     layout.style.setProperty('--ex-view',h+'px');
     layout.style.setProperty('--ex-top',Math.round(view?.offsetTop??0)+'px');
-    if(entering)requestAnimationFrame(()=>{
+    if(entering && !wrapper.classList.contains('ex-reading'))requestAnimationFrame(()=>{
       const question=sheet.querySelector('.ex-question'),gap=question?.querySelector('mark');
       if(gap && question.clientHeight)question.scrollTop+=gap.getBoundingClientRect().top-question.getBoundingClientRect().top-question.clientHeight/2;
     });
