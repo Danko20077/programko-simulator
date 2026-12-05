@@ -1,5 +1,5 @@
-import {HEROES,modes,days,targets,perks,practiceHints,choices,category} from './day.js';
-import {app,get,read,save,unlocked,activeHero,dayBest,tint,sprite,icon,back,esc,options,joy,best,time,show,api,staticOnly} from './ui.js';
+import {HEROES,modes,days,targets,perks,choices,category} from './day.js';
+import {app,get,read,save,unlocked,activeHero,dayBest,tint,sprite,back,esc,options,joy,best,time,show,api,staticOnly} from './ui.js';
 import {primeSound} from './sound.js';
 let engine,launchId=0;
 
@@ -15,90 +15,50 @@ document.addEventListener('dragstart',event=>{
 const short=['Skalník','Sedlík','Dželo','Max'];
 function navigate(hash){if(location.hash==='#'+hash)render();else location.hash=hash;}
 
-function campusBuilding(mode){
-  const badges=['<i class="book-cover"></i>','<i class="terminal-screen"></i>','<i class="ledger-pages"></i>','<b class="code-sign">{ }</b>'];
-  const landmarks=['<i class="gable"></i>','<i class="clock-tower"><i class="dial"></i></i>','<i class="reading-wing"></i>','<i class="glass-dome"></i>'];
-  return `<a class="landmark building-${mode}" data-mode="${mode}" href="#rezim/${mode}" title="${modes[mode].detail}">
-    <span class="building-art" aria-hidden="true">
-      <i class="foundation"></i><i class="wing"></i><i class="facade"></i><i class="roof"></i>
-      <i class="chimney"></i><i class="windows"></i><i class="door"></i><i class="awning"></i>${landmarks[mode]}
-      <i class="shop-sign">${badges[mode]}</i>
-    </span>
-    <strong class="map-label">${modes[mode].name}</strong></a>`;
-}
-function campusMap(hero,guide){
-  return `<div class="campus-map" role="group" aria-label="Mapa školního areálu">
-    <div class="grounds" aria-hidden="true">
-      <i class="street vertical"></i><i class="street horizontal"></i>
-      <i class="green quad-nw"></i><i class="green quad-ne"></i><i class="green quad-sw"></i><i class="green quad-se"></i>
-      <i class="grove g1"></i><i class="grove g2"></i><i class="grove g3"></i><i class="grove g4"></i>
-      <i class="grove g5"></i><i class="grove g6"></i><i class="grove g7"></i><i class="grove g8"></i>
-      <i class="bench bn1"></i><i class="bench bn2"></i><i class="bench bn3"></i><i class="bench bn4"></i>
-      <i class="flowers f1"></i><i class="flowers f2"></i><i class="flowers f3"></i>
-      <i class="garden-wall west"></i><i class="garden-wall east"></i>
-      <i class="lamp lp1"></i><i class="lamp lp2"></i><i class="gate"></i>
-      <i class="school-flags"><i></i><i></i><i></i><i></i></i>
-    </div>
-    ${modes.slice(0,4).map((_,i)=>campusBuilding(i)).join('')}
-    <a class="bell-plaza" href="${guide?'#navod':'#rezim/4'}" ${guide?'data-practice':'data-mode="4"'} title="${guide?'Začít cvičný den':modes[4].detail}">
-      <span class="plaza-art" aria-hidden="true"><i class="plinth"></i><i class="bell-frame"></i><i class="school-bell"></i></span>
-      <strong class="map-label">${guide?'Cvičný den':modes[4].name}</strong>
-    </a>
-    <span class="map-player sprite" style="--hero:${hero}" aria-hidden="true"></span>
-  </div>`;
+// The same still lifes appear in the lesson index and its preparation screen.
+const stills=[
+  '<i class="book-back"></i><i class="pocket-book"><b>Sešit</b></i>',
+  '<i class="terminal-foot"></i><i class="terminal"><i class="screen"><b>✓</b><i></i><i></i></i></i>',
+  '<i class="spread"><i class="left-leaf"></i><i class="right-leaf"></i><b>+</b></i>',
+  '<i class="printout"><b>int main()</b><i></i><i></i><i></i></i>',
+  '<i class="loose-leaf"></i><i class="folio"><i class="folio-type">Programování</i><b>{ }</b></i><i class="pencil"></i>'
+];
+function still(mode){
+  return `<span aria-hidden="true" class="still still-${mode}"><span class="arrangement">${stills[mode]}</span></span>`;
 }
 function home(guide=false){
   const hero=activeHero(),record=dayBest(0);
-  const dayAction=guide?'<button type="button" class="arcade-go" id="start-guide">Začít cvičný den <b aria-hidden="true">▶</b></button>':
-    '<a class="arcade-go" href="#rezim/4">Vybrat rozvrh <b aria-hidden="true">▶</b></a>';
-  const timetable=modes.slice(0,4).map((m,i)=>guide
-    ? `<li><div class="practice-lesson"><i aria-hidden="true"></i><span>${m.name}<small>${practiceHints[i]}</small></span></div></li>`
-    : `<li><a href="#rezim/${i}"><i aria-hidden="true"></i>${m.name}<b aria-hidden="true">›</b></a></li>`).join('');
-  show(`<section class="campus">
-    <header class="campus-heading"><div><h1>Školní areál</h1><p>${guide?'U školního zvonu začíná cvičný den.':'Vyber budovu a začni hrát.'}</p></div></header>
-    <div class="campus-grid">
-      <div class="map-case">${campusMap(hero,guide)}</div>
-      <aside class="campus-rail">
-        <section class="day-pass">
-          <div class="pass-top"><i class="pass-icon" aria-hidden="true"></i><h2>${guide?'Cvičný školní den':'Školní den'}</h2></div>
-          <p>${guide?'Čtyři krátké hodiny tě naučí ovládání.':'Všechny čtyři hodiny v jednom běhu.'}</p>
-          <ol class="timetable">${timetable}</ol>
-          ${!guide&&record!==null?`<p class="saved-time">Rekord · Lehký den <strong>${time(record)}</strong></p>`:''}
-          ${dayAction}
-        </section>
-        <a id="open-cast" class="campus-cast" href="#postavy">${sprite(hero)}<span><small>Tvoje postava</small><strong>${HEROES[hero]}</strong></span><b aria-hidden="true">›</b></a>
-        ${guide?'<button class="campus-help" id="skip">Přeskočit návod</button>':'<a class="campus-help" id="guide" href="#navod">Jak se hraje <span aria-hidden="true">↗</span></a>'}
-      </aside>
-    </div></section>`,'campus-page');
+  const action=guide?'<button id="start-guide" class="feature-action" type="button">Začít cvičný den <span aria-hidden="true">→</span></button>':
+    '<a class="feature-action" href="#rezim/4" data-mode="4">Vybrat rozvrh <span aria-hidden="true">→</span></a>';
+  const auxiliary=guide?'<button type="button" class="quiet-action" id="skip">Přeskočit návod</button>':'<a class="quiet-action" href="#navod">Jak se hraje?</a>';
+  const lessons=modes.slice(0,4).map((m,i)=>`<li><a class="lesson-link" data-mode="${i}" href="#rezim/${i}">
+    ${still(i)}<div class="lesson-caption"><h3>${m.name}</h3><span aria-hidden="true">→</span></div><p>${m.detail}</p></a></li>`).join('');
+  show(`<section class="library">
+    <article class="feature">
+      <div class="feature-copy"><h1>${guide?'Cvičný den':'Školní den'}</h1>
+        <p>${guide?'Dva sešity, krátká docházka a jeden znak v programu. Vyzkoušej si všechny čtyři hodiny nanečisto.':'Seber sešity, zapiš docházku, zkontroluj úkoly a zvládni písemku. Čtyři hodiny na jeden čas.'}</p>
+        <div class="feature-actions">${action}${auxiliary}</div>
+        ${!guide&&record!==null?`<small class="feature-record">Nejlepší lehký den <b>${time(record)}</b></small>`:''}
+      </div>${still(4)}
+    </article>
+    <div class="index-heading"><h2>Jednotlivé hodiny</h2>
+      <a id="open-cast" class="profile-link" href="#postavy" aria-label="Změnit postavu, nyní ${HEROES[hero]}">${sprite(hero)}<span><small>Postava</small>${HEROES[hero]}</span><b aria-hidden="true">›</b></a>
+    </div>
+    <ul class="lesson-index">${lessons}</ul>
+    </section>`,'library-page');
   if(guide){
-    function startPractice(){save('web-tutorial-seen',true);launch(4,0,false,'',true);}
-    get('start-guide').onclick=startPractice;
-    app.querySelector('[data-practice]').onclick=e=>{e.preventDefault();startPractice();};
+    get('start-guide').onclick=()=>{save('web-tutorial-seen',true);launch(4,0,false,'',true);};
     get('skip').onclick=()=>{save('web-tutorial-seen',true);navigate('herna');};
   }
-}
-function setupScene(mode){
-  const paper=[
-    '<b>Sešity</b><i class="book-stack"></i>',
-    '<b>Bakalář</b><span>Jméno <i>Sešit</i></span><span>Ema Horská <i>✓</i></span><span>Jonáš Král <i>□</i></span>',
-    '<b>Skalníkův zápisník</b><span>Úkol <i>+/−</i></span><span>Celá čísla <i>+</i></span><span>Výpis <i>−</i></span>',
-    '<b>Doplň výpis.</b><code>int body = 5;<br>printf("%d", <mark>___</mark>);</code>',
-    '<b>Rozvrh</b><span>Sběr a docházka</span><span>Kontrola sešitů</span><span>Písemka z C</span>'
-  ];
-  return `<div class="scene scene-${mode}" aria-hidden="true">
-    <div class="scene-map"><i class="sprite"></i></div>
-    <div class="scene-paper">${paper[mode]}</div><i class="scene-pencil"></i>
-  </div>`;
 }
 function setup(mode){
   const hero=activeHero(),labels=choices(mode);
   let ranked=!staticOnly&&read('web-competitive',false)===true;
   const levelLabel=mode===0?'Učebna':mode===4?'Rozvrh':'Obtížnost';
-  const titles=['Sběr <em>sešitů</em>','<em>Docházka</em>','Kontrola <em>sešitů</em>','Písemka <em>z C</em>','Školní <em>den</em>'];
   show(`${back}<section class="setup-layout">
-    <article class="setup-cover blackboard cover-${mode}">
-      <div class="cover-copy">${icon(mode)}<h1>${titles[mode]}</h1><p>${modes[mode].detail}</p></div>
-      ${setupScene(mode)}
+    <article class="lesson-cover cover-${mode}">
+      <div class="cover-copy"><h1>${modes[mode].name}</h1><p>${modes[mode].detail}</p></div>
+      ${still(mode)}
     </article>
     <form class="panel setup-sheet" id="setup">
       <h2>Příprava běhu</h2>
@@ -135,8 +95,7 @@ function setup(mode){
       t===3?'12 hodin · tři rozvrhy za sebou.':'4 hodiny · odemkneš postavu '+HEROES[t+1]+' za '+time(targets[t])+' nebo rychleji.'
     ];
     get('level-note').textContent=note[mode];get('pb').textContent=time(best(category(mode,t),hero));
-    const map=mode===0||mode===4?Math.min(t,2):0;
-    app.querySelector('.scene-map').style.setProperty('--map','url('+new URL('../v1/map'+map+'.png',import.meta.url).href+')');
+
   }
   get('cast').onclick=()=>navigate('postavy/'+mode);
   level.onchange=()=>{save('tier-'+mode,+level.value);refresh();};
