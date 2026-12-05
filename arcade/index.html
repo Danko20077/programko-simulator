@@ -6,14 +6,34 @@
   <meta name="theme-color" content="#090b0e">
   <meta name="description" content="Programko Simulator. Posbírej sešity, zapiš docházku, zkontroluj úkoly a zvládni písemku z C.">
   <title>Programko Simulator</title>
-  <link rel="icon" href="./school/favicon.svg">
-  <link rel="stylesheet" href="./school/school.css">
-  <link rel="stylesheet" href="./school/campus.css?v=sesit">
-  <link rel="stylesheet" href="./school/dark.css">
-  <script type="module" src="./school/main.js?v=arcade-sesit"></script>
+  <link rel="icon" href="./school/favicon.svg?v=fd5d2ad548ad">
+  <link rel="stylesheet" href="./school/school.css?v=98ddb809f039">
+  <link rel="stylesheet" href="./school/campus.css?v=a606f41f1fae">
+  <link rel="stylesheet" href="./school/dark.css?v=cc3e94fc22ff">
+  <script type="importmap">
+{
+  "imports": {
+    "./school/collection.js": "./school/collection.js?v=058fedfbecc7",
+    "./school/config.js": "./school/config.js?v=ebbb2432f236",
+    "./school/day.js": "./school/day.js?v=be375fed9184",
+    "./school/desk-rules.js": "./school/desk-rules.js?v=036851b12435",
+    "./school/desks.js": "./school/desks.js?v=2d9124ea48a9",
+    "./school/exam-rules.js": "./school/exam-rules.js?v=bfef8c90e18b",
+    "./school/exam.js": "./school/exam.js?v=224022de6cf6",
+    "./school/main.js": "./school/main.js?v=623f01522e3f",
+    "./school/play.js": "./school/play.js?v=d1e3406d9aae",
+    "./school/questions.js": "./school/questions.js?v=b8d67378b24b",
+    "./school/sound.js": "./school/sound.js?v=e9fce3956440",
+    "./school/ui.js": "./school/ui.js?v=2108cb7ccdf3",
+    "./v1/catalog.js": "./v1/catalog.js?v=e3119e4d911e",
+    "./v1/game.js": "./v1/game.js?v=a608c6ac6a22"
+  }
+}
+  </script>
+  <script type="module" src="./school/main.js?v=623f01522e3f"></script>
 </head>
 <body>
-  <header class="site-head"><div class="topbar"><a class="brand" href="#herna" aria-label="Programko Simulator, herna"><img src="./school/favicon.svg" alt="" width="34" height="34"><span>Programko <strong>Simulator</strong></span></a>
+  <header class="site-head"><div class="topbar"><a class="brand" href="#herna" aria-label="Programko Simulator, herna"><img src="./school/favicon.svg?v=fd5d2ad548ad" alt="" width="34" height="34"><span>Programko <strong>Simulator</strong></span></a>
   <nav aria-label="Hlavní navigace"><a href="#herna">Herna</a><a href="#zebricky">Žebříčky</a>
   <a class="gear" href="#nastaveni" title="Nastavení" aria-label="Nastavení">⚙</a></nav></div></header>
   <main id="app" class="page"></main>
