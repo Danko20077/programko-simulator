@@ -1,0 +1,332 @@
+import { HZ, MAX_TICKS, ROOMS, createRun, step, record, timeMs } from '../v1/game.js';
+
+const covers = ['#f1a945', '#e87d72', '#7fafd2', '#ab8cc9', '#71b5a2', '#dcc356'];
+const directionKeys = ['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'KeyA', 'KeyS', 'KeyD', 'KeyW'];
+const clamp = (n, low, high) => Math.max(low, Math.min(n, high));
+
+function bitmap(path) {
+  const image = new Image();
+  image.src = new URL(path, import.meta.url);
+  return image;
+}
+
+function book(ctx, x, y, angle, scale, cover) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(scale, scale);
+  function rect(x,y,w,h,r,color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x,y,w,h,r);
+    ctx.fill();
+  }
+  rect(-8,-9,17,22,2,'#2a332638');
+  rect(-9,-11,17,22,2,'#644f47');
+  rect(-8,-9,15.8,19,1,'#ffefd3');
+  rect(-9,-12,17,20,1.8,cover);
+  rect(-8,-12,2.4,20,.8,'#243e3448');
+  rect(-3.3,-7,8.5,5.3,.6,'#fff5dc');
+  rect(-1.7,-4.5,5.5,.8,.4,'#756d5e');
+  ctx.restore();
+}
+
+function lastBookCue(ctx, x, y, width, height, radius) {
+  ctx.save();
+  if (x > radius && x < width-radius && y > radius && y < height-radius) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI*2);
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = '#203d34';
+    ctx.stroke();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = '#ffc65c';
+    ctx.stroke();
+  } else {
+    const dx = x-width/2, dy = y-height/2;
+    const ratio = Math.max(1, Math.abs(dx)/(width/2-14), Math.abs(dy)/(height/2-14));
+    ctx.translate(width/2+dx/ratio, height/2+dy/ratio);
+    ctx.rotate(Math.atan2(dy,dx));
+    ctx.fillStyle = '#203d34';
+    ctx.beginPath();
+    ctx.arc(0,0,11,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#ffc65c';
+    ctx.beginPath();
+    ctx.moveTo(7,0);
+    ctx.lineTo(-4,-5);
+    ctx.lineTo(-4,5);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+export function mountCollection(root, opts) {
+  const { practice=false, hero=0, tier=0, seed=1 } = opts;
+  const room = practice ? 0 : tier;
+  const run = createRun(room, hero, seed, practice);
+  const { map } = run;
+  const actions = [], keys = new Set();
+  const events = new AbortController();
+  const listen = (el, name, fn) => el.addEventListener(name, fn, {signal:events.signal});
+  const local = selector => root.querySelector(selector);
+  root.innerHTML = `<div class="collection">
+    <div class="collection-field">
+      <canvas class="collection-room" tabindex="0" aria-label="${practice?'Cvičná učebna':ROOMS[room]}. Dojdi k sešitům. Pohyb šipkami, WASD nebo tažením prstu."></canvas>
+      <div class="collection-count" role="status" aria-atomic="true"></div>
+      <div class="collection-stick" aria-hidden="true"><i></i></div>
+      <button type="button" class="collection-zoom"><canvas width="112" height="112" aria-hidden="true"></canvas><span></span></button>
+      <div class="collection-ice" hidden><div><strong>Zamrznutí</strong><small>Klepni na ledovou vločku.</small></div>
+        <button type="button" aria-label="Rozmrazit">❄</button></div>
+    </div>
+    <p class="collection-hint">Dojdi k sešitům na lavicích. Použij šipky, WASD nebo táhni prstem po učebně.</p>
+  </div>`;
+  const field = local('.collection-field'), canvas = local('.collection-room'), ctx = canvas.getContext('2d');
+  const stick = local('.collection-stick'), knob = stick.firstElementChild, counter = local('.collection-count');
+  const zoom = local('.collection-zoom'), mini = zoom.querySelector('canvas').getContext('2d');
+  const ice = local('.collection-ice'), iceButton = ice.querySelector('button');
+  const atlas = bitmap('../v1/players.png'), background = bitmap(practice ? './practice.png' : '../v1/map'+room+'.png');
+  const settings = opts.joystick ?? {};
+  const size = settings.size || 90;
+  stick.style.width = stick.style.height = size+'px';
+  let state = 'play', ready = false, frame = 0, last = 0, carry = 0, overview = room===0;
+  let pointer = null, originX = 0, originY = 0, dx = 0, dy = 0, thaw = false, shownCount = -1;
+  let width = 0, height = 0, dockX = 0, dockY = 0;
+
+  function home() {
+    stick.style.left = dockX+'px';
+    stick.style.top = dockY+'px';
+    knob.style.transform = '';
+  }
+  function releasePointer() {
+    const id = pointer;
+    pointer = null;
+    if (id!==null && field.hasPointerCapture(id)) field.releasePointerCapture(id);
+    dx = dy = 0;
+    home();
+  }
+  function clearInput() {
+    keys.clear();
+    thaw = false;
+    releasePointer();
+  }
+  function drawMini() {
+    const side = 112, scale = 94/Math.max(map.width,map.height);
+    mini.clearRect(0,0,side,side);
+    mini.setTransform(scale,0,0,scale,(side-map.width*scale)/2,(side-map.height*scale)/2);
+    mini.fillStyle = '#e2e8d8';
+    mini.fillRect(0,0,map.width,map.height);
+    mini.fillStyle = '#afbaa5';
+    for (const t of map.barriers) mini.fillRect(t.x,t.y,t.w,t.h);
+    for (let i=0;i<map.seats.length;i++) if (run.picked[i]<0) {
+      const {x,y} = map.seats[i], lastBook = run.count===map.seats.length-1;
+      mini.beginPath();
+      mini.arc(x,y,(lastBook?6:3)/scale,0,Math.PI*2);
+      mini.fillStyle = lastBook?'#bb7b26':'#935c2f';
+      mini.fill();
+    }
+    mini.beginPath();
+    mini.arc(run.x,run.y,5/scale,0,Math.PI*2);
+    mini.fillStyle = '#285447';
+    mini.fill();
+    mini.strokeStyle = '#fff9e7';
+    mini.lineWidth = 2/scale;
+    mini.stroke();
+    mini.resetTransform();
+  }
+  function draw() {
+    if (!width || !height || state==='disposed') return;
+    const ratio = canvas.width/width;
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    ctx.clearRect(0,0,width,height);
+    // The Android viewport leaves the controls below the classroom.
+    const viewWidth = Math.max(32,width-16), viewHeight = Math.max(32,height-Math.min(104,height*.24)-16);
+    const scale = Math.min(viewWidth/map.width,viewHeight/map.height)*(overview?1:1.6);
+    const w = map.width*scale, h = map.height*scale;
+    const left = w<=viewWidth ? (viewWidth-w)/2 : clamp(viewWidth/2-run.x*scale,viewWidth-w,0);
+    const top = h<=viewHeight ? (viewHeight-h)/2 : clamp(viewHeight/2-run.y*scale,viewHeight-h,0);
+    ctx.save();
+    ctx.translate(8,8);
+    ctx.beginPath();
+    ctx.rect(0,0,viewWidth,viewHeight);
+    ctx.clip();
+    ctx.save();
+    ctx.translate(left,top);
+    ctx.scale(scale,scale);
+    if (background.naturalWidth) ctx.drawImage(background,0,0,map.width,map.height);
+    let remaining;
+    for (let i=0;i<map.seats.length;i++) {
+      const s = map.seats[i], picked = run.picked[i], color = covers[i%covers.length];
+      if (picked<0) {
+        remaining = s;
+        book(ctx,s.x,s.y,(i%3-1)*Math.PI*7/180,.59,color);
+      }
+    }
+    if (atlas.naturalWidth) {
+      const pose = Math.round(run.walk*.22*8/(2*Math.PI))%8;
+      ctx.save();
+      ctx.translate(run.x,run.y);
+      ctx.scale(run.facing,1);
+      ctx.drawImage(atlas,pose*120,(hero===2?2:0)*144,120,144,-20,-34,40,48);
+      ctx.restore();
+    }
+    for (let i=0;i<map.seats.length;i++) {
+      if (run.picked[i]<0) continue;
+      const t = (run.ticks-run.picked[i])/11, s = map.seats[i];
+      if (t<1) book(ctx,s.x+(run.x-s.x)*t,s.y+(run.y-16-s.y)*t-Math.sin(t*Math.PI)*18,-t*.244,(1-t)*.59,covers[i%6]);
+    }
+    ctx.restore();
+    if (remaining && run.count===map.seats.length-1)
+      lastBookCue(ctx,left+remaining.x*scale,top+remaining.y*scale,viewWidth,viewHeight,Math.max(9,11*scale));
+    ctx.restore();
+    drawMini();
+  }
+  function resize() {
+    width = field.clientWidth;
+    height = field.clientHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1,2);
+    canvas.width = Math.max(1,Math.round(width*dpr));
+    canvas.height = Math.max(1,Math.round(height*dpr));
+    const pad = size/2+7;
+    dockX = pad+Math.max(0,width-2*pad)*clamp(settings.x??.5,0,1);
+    dockY = pad+Math.max(0,height-2*pad)*clamp(settings.y??1,0,1);
+    zoom.classList.toggle('collection-zoom-left',dockX+size/2>width-86 && dockY+size/2>height-95);
+    if (pointer===null) home();
+    draw();
+  }
+  function updateHud() {
+    if (shownCount!==run.count) {
+      shownCount = run.count;
+      const label = shownCount===run.picked.length-1 ? 'Poslední sešit' : 'Sešity';
+      counter.textContent = label+' · '+shownCount+' / '+run.picked.length;
+    }
+    if (ice.hidden===run.frozen) {
+      ice.hidden = !run.frozen;
+      if (run.frozen) {
+        clearInput();
+        iceButton.style.left = (14+run.seed%73)+'%';
+        iceButton.style.top = (40+(run.seed>>>8)%44)+'%';
+        iceButton.focus({preventScroll:true});
+      } else canvas.focus({preventScroll:true});
+    }
+  }
+  function zoomLabel() {
+    const action = overview ? 'Přiblížit' : 'Přehled';
+    zoom.lastElementChild.textContent = action;
+    zoom.setAttribute('aria-label',overview?'Přiblížit učebnu':'Zobrazit celou učebnu');
+  }
+  function axes() {
+    if (thaw) { thaw = false; return [9,9]; }
+    if (pointer!==null) return [dx,dy];
+    return [
+      8*(Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'))),
+      8*(Number(keys.has('ArrowDown')||keys.has('KeyS'))-Number(keys.has('ArrowUp')||keys.has('KeyW')))
+    ];
+  }
+  function loop(now) {
+    if (state!=='play') return;
+    const delta = now-last;
+    if (last && !document.hidden && delta<=1500) carry += Math.max(0,delta)*HZ/1000;
+    last = now;
+    const before = run.ticks;
+    while (carry>=1 && !run.done) {
+      carry--;
+      const [x,y] = axes(), old = run.ticks;
+      step(run,x,y);
+      if (old===run.ticks) continue;
+      if (run.ticks<=MAX_TICKS) record(actions,x,y);
+      if (run.ticks===MAX_TICKS+1) {
+        actions.length = 0;
+        opts.status?.('Soutěžní limit 5 minut uplynul. Běh můžeš dokončit v tréninku.');
+      }
+    }
+    if (before!==run.ticks) {
+      updateHud();
+      opts.setCollectionTime?.(timeMs(run));
+      draw();
+    }
+    if (run.done) {
+      state = 'done';
+      clearInput();
+      opts.finish({success:true,actions,ms:timeMs(run)});
+    } else frame = requestAnimationFrame(loop);
+  }
+  function press(event) {
+    if (state!=='play' || !ready || run.frozen || !directionKeys.includes(event.code)) return;
+    if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    keys.add(event.code);
+    event.preventDefault();
+  }
+  function point(event) {
+    const box = field.getBoundingClientRect();
+    const x = event.clientX-box.left-originX, y = event.clientY-box.top-originY;
+    const distance = Math.hypot(x,y), scale = size/92;
+    const strength = clamp((distance/scale-4)/28,0,1);
+    dx = distance ? Math.round(8*x*strength/distance) : 0;
+    dy = distance ? Math.round(8*y*strength/distance) : 0;
+    knob.style.transform = 'translate('+dx*size/36+'px,'+dy*size/36+'px)';
+  }
+  listen(window,'keydown',press);
+  listen(window,'keyup',event=>keys.delete(event.code));
+  listen(window,'blur',clearInput);
+  listen(field,'pointerdown',event=>{
+    if (state!=='play' || !ready || run.frozen || pointer!==null || event.button!==0 || event.target.closest('button')) return;
+    event.preventDefault();
+    canvas.focus({preventScroll:true});
+    pointer = event.pointerId;
+    field.setPointerCapture(pointer);
+    const box = field.getBoundingClientRect(), x = event.clientX-box.left, y = event.clientY-box.top;
+    const onStick = Math.hypot(x-dockX,y-dockY)<=size/2+2;
+    originX = onStick?dockX:x;
+    originY = onStick?dockY:y;
+    stick.style.left = originX+'px';
+    stick.style.top = originY+'px';
+    point(event);
+  });
+  listen(field,'pointermove',event=>{ if (event.pointerId===pointer) point(event); });
+  for (const name of ['pointerup','pointercancel','lostpointercapture'])
+    listen(field,name,event=>{ if (event.pointerId===pointer) releasePointer(); });
+  listen(iceButton,'click',()=>{ if (state==='play' && run.frozen) thaw = true; });
+  listen(zoom,'click',()=>{
+    if (state!=='play' || run.frozen) return;
+    overview = !overview;
+    zoomLabel();
+    draw();
+    canvas.focus({preventScroll:true});
+  });
+  const observer = new ResizeObserver(resize);
+  observer.observe(field);
+  opts.setCollectionTime?.(0);
+  zoomLabel();
+  updateHud();
+  resize();
+  Promise.all([background.decode(),atlas.decode()]).then(()=>{
+    if (state==='disposed') return;
+    ready = true;
+    draw();
+    if (state==='play') frame = requestAnimationFrame(loop);
+  }).catch(()=>{
+    if (state!=='disposed') opts.status?.('Obrázky učebny se nepodařilo načíst. Zkus otevřít učebnu znovu.');
+  });
+  return {
+    pause() {
+      if (state!=='play') return;
+      state = 'paused';
+      cancelAnimationFrame(frame);
+      clearInput();
+    },
+    resume() {
+      if (state!=='paused') return;
+      state = 'play';
+      last = 0;
+      if (ready) frame = requestAnimationFrame(loop);
+    },
+    dispose() {
+      state = 'disposed';
+      events.abort();
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      clearInput();
+    }
+  };
+}
