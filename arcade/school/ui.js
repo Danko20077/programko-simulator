@@ -4,14 +4,16 @@ import {leaderboardOrigin} from './config.js';
 
 export const app=document.getElementById('app');
 export const get=id=>document.getElementById(id);
+const testMode=new URLSearchParams(location.search).get('build')==='test';
+const storagePrefix=testMode?'programko-test:':'programko:';
 const sessionValues=new Map();
 export function read(key,fallback=null){
   if(sessionValues.has(key))return sessionValues.get(key);
-  try{const item=localStorage.getItem('programko:'+key);return item===null?fallback:JSON.parse(item);}
+  try{const item=localStorage.getItem(storagePrefix+key);return item===null?fallback:JSON.parse(item);}
   catch{return fallback;}
 }
 export function save(key,value){
-  try{localStorage.setItem('programko:'+key,JSON.stringify(value));sessionValues.delete(key);}
+  try{localStorage.setItem(storagePrefix+key,JSON.stringify(value));sessionValues.delete(key);}
   catch{sessionValues.set(key,value);}
 }
 export function dayBest(tier){
@@ -21,7 +23,7 @@ export function dayBest(tier){
 export function unlocked(i){
   if(i===0)return true;
   if(!Number.isInteger(i)||i<1||i>=HEROES.length)return false;
-  if(read('web-unlocked-'+i)===true)return true;
+  if(testMode||read('web-unlocked-'+i)===true)return true;
   const record=dayBest(i-1);
   return record!==null && record<=targets[i-1];
 }

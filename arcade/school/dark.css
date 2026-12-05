@@ -29,7 +29,16 @@ body { background: var(--paper); }
 .brand strong { color: var(--ink); }
 .topbar nav a { min-height: 44px; display: inline-grid; place-items: center; color: var(--muted); }
 .topbar nav a:hover, .topbar nav a[aria-current] { color: var(--ink); text-decoration-color: var(--green); }
-.topbar .gear { background: var(--cream); color: var(--ink); border-color: var(--line); border-radius: 50%; width: 44px; }
+.site-head .topbar nav .gear {
+  display: grid; place-items: center; padding: 0;
+  width: 44px; height: 44px; border-radius: 50%;
+  color: #f3f2ec; background: #20252a; border: 1px solid #49515a;
+  font: 24px/1 "Segoe UI Symbol", sans-serif; text-decoration: none;
+}
+.site-head .topbar nav .gear:is(:hover, :focus-visible, [aria-current]) {
+  color: #fff; background: #30383f; border-color: #83918b;
+}
+.site-head .topbar nav .gear[aria-current] { border-color: var(--green); }
 .page :focus-visible, .site-head :focus-visible { outline: 3px solid #a8edbd; outline-offset: 3px; }
 .page .primary, .overlay-ui .primary { background: #e4f1de; color: #17241a; border: 0; border-radius: 99px; padding: 12px 20px; font-weight: 750; }
 .actions a { display: inline-flex; align-items: center; color: var(--ink); text-underline-offset: 4px; }
@@ -212,7 +221,7 @@ body:not(.playing) { --ink:inherit; --muted:inherit; --line:inherit; --green:inh
 .brand,.brand strong,.topbar nav .gear,.page:not(.game-page) .backlink {color:var(--ink);}
 .topbar nav a[aria-current="page"] {color:var(--ink);background:transparent;}
 .library-page .mode-card {text-decoration:none;}
-.arcade .mode-card .still {width:86px;height:76px;border-radius:16px;background:#253034;}
+.arcade .mode-card .still {width:min(100%,144px);height:auto;aspect-ratio:1.8;flex:none;border-radius:16px;background:#253034;}
 .arcade .feature-action,.page:not(.game-page) .primary {background:#dcebd8;color:#18231c;}
 .arcade .quiet-action,.feature-record,.setup-cast b:last-child {color:var(--muted);}
 .page:not(.game-page) .panel,.lesson-cover,.cast-page .cast-hero,.lesson-slip,.game-page .overlay-ui .panel {color:var(--ink);background:var(--cream);border-color:var(--line);}
@@ -225,5 +234,5 @@ body:not(.playing) { --ink:inherit; --muted:inherit; --line:inherit; --green:inh
 .board-panel .list th,.board-panel #boardmsg:not(:empty),.unlock-info {background:#1d2326;color:var(--ink);}
 .game-layout {background:var(--paper);}
 .result-slip .result-time {color:var(--ink);background:#151c19;}
-@media(max-width:650px){.arcade .mode-card .still {width:64px;height:54px;}}
+@media(max-width:650px){.arcade .mode-card .still {width:min(100%,108px);}}
 .arcade .mode-card>span:nth-child(2) {border:0;padding:0;}
