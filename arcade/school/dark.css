@@ -206,3 +206,24 @@ body:has(.arcade) .brand { font: italic 700 clamp(20px,2.4vw,36px)/1 Barlow,var(
   .roster ul {display:grid; grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center;}
   .roster-person .badgeface {width:50px;height:50px;}
 }
+body:not(.playing) { --ink:inherit; --muted:inherit; --line:inherit; --green:inherit; --cream:inherit; --head:inherit; color:var(--ink); background:var(--paper); }
+.topbar,.page:not(.game-page) {width:min(92%,1224px);}
+.topbar {border-color:var(--line);}
+.brand,.brand strong,.topbar nav .gear,.page:not(.game-page) .backlink {color:var(--ink);}
+.topbar nav a[aria-current="page"] {color:var(--ink);background:transparent;}
+.library-page .mode-card {text-decoration:none;}
+.arcade .mode-card .still {width:86px;height:76px;border-radius:16px;background:#253034;}
+.arcade .feature-action,.page:not(.game-page) .primary {background:#dcebd8;color:#18231c;}
+.arcade .quiet-action,.feature-record,.setup-cast b:last-child {color:var(--muted);}
+.page:not(.game-page) .panel,.lesson-cover,.cast-page .cast-hero,.lesson-slip,.game-page .overlay-ui .panel {color:var(--ink);background:var(--cream);border-color:var(--line);}
+.lesson-cover .still {background:#222a2e;border-radius:18px;}
+.lesson-cover .cover-copy p {color:var(--muted);}
+.page:not(.game-page) :is(.setup-cast,.hero-option,.field select,.field input,.tier-picker select),
+.setup-sheet .tier-choices button,.setup-sheet .segments button,.key-guide kbd {background:#20252a;color:var(--ink);}
+.setup-sheet :is(.tier-choices,.segments) button[aria-pressed=true],.cast-page .hero-option[data-preview=true] {background:#334138;color:var(--ink);outline:2px solid #93bc9e;}
+.hero-select button[data-locked=true] .hero-state {color:#ebc8a9;}
+.board-panel .list th,.board-panel #boardmsg:not(:empty),.unlock-info {background:#1d2326;color:var(--ink);}
+.game-layout {background:var(--paper);}
+.result-slip .result-time {color:var(--ink);background:#151c19;}
+@media(max-width:650px){.arcade .mode-card .still {width:64px;height:54px;}}
+.arcade .mode-card>span:nth-child(2) {border:0;padding:0;}

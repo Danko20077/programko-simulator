@@ -207,7 +207,11 @@ export function mountAttendance(root, opts) {
     const completed = s.completed, mistakes = s.mistakes;
     if (!attendanceInput(s, action)) return;
     actions.push(action);
-    if (s.mistakes > mistakes && opts.mistake?.() === true) forgiven++;
+    if (s.mistakes > mistakes) {
+      if (opts.mistake?.() === true) forgiven++;
+      opts.cue?.('wrong');
+    } else if (s.completed !== completed || s.stage === 'done') opts.cue?.('stamp');
+    else if (action === input.take) opts.cue?.('pickup');
     if (s.completed !== completed) { confirmation = true; confirmFor(900); }
     render();
   }
@@ -227,8 +231,10 @@ export function mountAttendance(root, opts) {
 }
 
 export function mountGrading(root, opts) {
+  const narrow = matchMedia('(max-width:670px)');
   const s = newGrading(opts);
   let page = 0, reader = false, enlarged = false, forgiven = 0, lastForgiven = false;
+  let showRows = false;
   let hint = '', drag = null, suppressClick = false, finished = false;
   const ui = surface(root, opts, press);
   const current = () => s.marks.length;
@@ -265,14 +271,18 @@ export function mountGrading(root, opts) {
       return `<div class="ds-student${active ? ' current' : ''}"><span>${esc(first)}<strong>${esc(last)}</strong></span>${buttons}</div>`;
     }).join('');
     const f = current() ? feedback() : null;
+    const gradeSheet = `<section class="ds-ledger" data-expanded="${showRows}"><div class="ds-ledgertitle"><h3>Skalníkův zápisník</h3>
+        <button class="ds-class-toggle" data-key="rows" aria-expanded="${showRows}">${showRows ? 'Skrýt seznam' : 'Jména na listu'}</button></div>
+        <div class="ds-ledgerhead"><span>Jméno</span><strong>+</strong><strong>−</strong></div>${rows}
+        <small>List ${start / 4 + 1} / ${Math.ceil(s.names.length / 4)}</small></section>`;
+    const preview = `<button data-key="read" class="ds-preview" aria-label="${esc(pageDescription())} Zvětšit stránku.">${leaf()}
+          <span class="ds-zoomlink"><i aria-hidden="true"></i> Zvětšit stránku</span></button>`;
+    const pages = pager(page, s.pageCount);
+    const notebook = `<section class="ds-notebook" style="--cover:${covers[current() % covers.length]}"><h3>${esc(notes[page][0])}</h3>
+      ${narrow.matches ? pages + preview : preview + pages}</section>`;
     ui.html(`<div class="ds-grading"><div class="ds-gradehead"><div><p class="ds-kicker">Sešit ${current() + 1} / ${s.names.length}</p>
         <h2>${esc(s.names[current()])}</h2></div><i class="ds-bookicon" aria-hidden="true"></i></div>
-      <div class="ds-wood"><section class="ds-ledger"><h3>Skalníkův zápisník</h3>
-        <div class="ds-ledgerhead"><span>Jméno</span><strong>+</strong><strong>−</strong></div>${rows}
-        <small>List ${start / 4 + 1} / ${Math.ceil(s.names.length / 4)}</small></section>
-      <section class="ds-notebook" style="--cover:${covers[current() % covers.length]}"><h3>${esc(notes[page][0])}</h3>
-        <button data-key="read" class="ds-preview" aria-label="${esc(pageDescription())} Zvětšit stránku.">${leaf()}
-          <span class="ds-zoomlink"><i aria-hidden="true"></i> Zvětšit stránku</span></button>${pager(page, s.pageCount)}</section></div>
+      <div class="ds-wood">${narrow.matches ? notebook + gradeSheet : gradeSheet + notebook}</div>
       <div class="ds-gradefeedback">${hint ? `<h3>Zkontroluj jméno</h3><p>${esc(hint)}</p>` :
         f ? `<h3>${esc(f.title)}</h3><p>${esc(f.reason)}</p>` :
         '<h3>Prolistuj sešit a zapiš značku.</h3><p><b>+</b> Všechny stránky jsou vyplněné.</p><p><b>−</b> Alespoň jedna stránka je prázdná.</p>'}
@@ -309,7 +319,7 @@ export function mountGrading(root, opts) {
   function turn(direction) {
     const next = page + direction;
     if (next < 0 || next >= s.pageCount) return;
-    page = next; hint = ''; render();
+    page = next; hint = ''; opts.cue?.('page'); render();
   }
   function press(key) {
     if (finished) return;
@@ -320,7 +330,8 @@ export function mountGrading(root, opts) {
       return;
     }
     if (key === 'next' || key === 'prev') return turn(key === 'next' ? 1 : -1);
-    if (key === 'read') { reader = true; enlarged = false; }
+    if (key === 'rows') showRows = !showRows;
+    else if (key === 'read') { reader = true; enlarged = false; }
     else if (key === 'close') { reader = enlarged = false; }
     else if (key === 'zoom' && reader) enlarged = !enlarged;
     else if (key.startsWith('mark-') && !reader) {
@@ -330,6 +341,7 @@ export function mountGrading(root, opts) {
       else {
         const previous = s.mistakes;
         gradeInput(s, Number(match[2]));
+        opts.cue?.(s.mistakes > previous ? 'wrong' : 'grade');
         lastForgiven = s.mistakes > previous && opts.mistake?.() === true;
         if (lastForgiven) forgiven++;
         page = 0; hint = '';
@@ -365,10 +377,12 @@ export function mountGrading(root, opts) {
   ui.view.addEventListener('click', e => {
     if (suppressClick) { suppressClick = false; if (e.target.closest('.ds-viewport')) e.stopImmediatePropagation(); }
   }, true);
+  const reorder = () => { if (ui.view.querySelector('.ds-wood')) ledger(); };
+  narrow.addEventListener('change', reorder);
   render();
   return {
     pause() { drag = null; ui.pause(); },
     resume() { ui.resume(); ui.clock(!complete()); },
-    dispose() { drag = null; finished = true; ui.dispose(); }
+    dispose() { narrow.removeEventListener('change', reorder); drag = null; finished = true; ui.dispose(); }
   };
 }

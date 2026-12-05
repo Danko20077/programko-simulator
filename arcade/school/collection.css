@@ -40,7 +40,7 @@
 }
 .collection-stick {
   position: absolute;
-  display: grid;
+  display: none;
   place-items: center;
   border-radius: 50%;
   transform: translate(-50%, -50%);
@@ -85,7 +85,11 @@ button.collection-zoom {
   color: #284739;
   cursor: pointer;
 }
-.collection-zoom.collection-zoom-left {right: auto; left: 9px;}
+.collection-stick.active {display: grid;}
+@media (pointer: coarse) {
+  .collection-stick {display: grid;}
+  .collection-zoom.collection-zoom-left {right: auto; left: 9px;}
+}
 .collection-zoom canvas {display: block; width: 49px; height: 49px;}
 .collection-zoom span {font: 700 11px/1.15 system-ui, sans-serif;}
 .collection-hint {margin: 0; padding: 9px 13px; font-size: 13px; line-height: 1.4; color: #476050;}
@@ -112,11 +116,17 @@ button.collection-zoom {
 @media (max-width: 640px) {
   .collection-field {height: clamp(260px, 56svh, 580px);}
   .collection-count {font-size: 12px;}
-  .collection-hint {font-size: 12px;}
+  .game-layout[data-mode="0"] {height:100dvh;min-height:0;}
+  .lesson-root:has(> .collection){min-height:0}
+  .collection-hint {font-size:13px;text-align:center;padding:8px 10px max(8px,env(safe-area-inset-bottom));background:#f6f5e9;border-top:1px solid #bec9b7}
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .collection-field {height: max(215px, 58svh);}
 }
+
+.collection-count {background:#174637;color:#fff1c8;box-shadow:0 2px 0 #68847584}
+.collection-field {background-color:#d6dfcd}
+.collection-zoom {background-color:#fff8df;border-color:#819881}
 .collection { background: var(--cream); color: var(--ink); }
 .collection-field { background-color: #14181c; background-image: radial-gradient(#8a9b8626 1px,transparent 1px); background-size: 18px 18px; }
 .collection-count, button.collection-zoom { background: #14181c; color: var(--ink); border: 1px solid #70796d; border-radius: 12px; box-shadow: var(--lift); }
@@ -125,3 +135,4 @@ button.collection-zoom {
 .collection-stick { background: #272d28cf; border: 2px solid #c0cdb8aa; box-shadow: inset 0 2px 6px #0005,0 2px 8px #0004; }
 .collection-stick::before, .collection-stick::after { background: #e4efdf; }
 .collection-stick i { background: #a8b4a2; box-shadow: inset 0 1px 0 #e9f2e3,0 3px 7px #0006; }
+

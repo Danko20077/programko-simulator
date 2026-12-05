@@ -1,5 +1,5 @@
-export const HEROES = ['Skalník','Tonda Sedlík','Dželo Zejňák','Max Vdolík'];
-export const ROOMS = ['PC Lab','Art Studio','Science Lab'];
+import {ROOMS} from './catalog.js';
+export {HEROES,ROOMS,format} from './catalog.js';
 export const HZ = 30;
 export const MAX_TICKS = HZ * 300;
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
@@ -39,7 +39,6 @@ const practiceMap = {
   seats:[{x:86,y:131},{x:150,y:131}],
   barriers:[{x:44,y:102,w:128,h:40},{x:82,y:48,w:52,h:30}]
 };
-export const format = ms => ms==null?'—':Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+','+String(Math.floor(ms/10)%100).padStart(2,'0');
 export const timeMs = run => Math.round(run.ticks*1000/HZ);
 
 // Desk edges use the same seven-unit corner radius and eight-unit player radius as the APK.

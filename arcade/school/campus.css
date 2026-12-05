@@ -1,0 +1,173 @@
+/* A shelf of printed school supplies. Illustrations scale with their own frame. */
+body:not(.playing) {
+  --ink:#242520;--muted:#595a52;--line:#d5d4cb;--green:#333fc1;
+  --cream:#fffefa;--head:DM,Arial,sans-serif;
+  color:var(--ink);background:#faf9f5;
+}
+.site-head {background:#faf9f5;border:0}
+.topbar,.page:not(.game-page) {width:min(92%,1770px);padding-inline:0;margin-inline:auto}
+.topbar {height:clamp(64px,5.8vw,95px);border-bottom:1px solid #d6d5cc}
+.brand {gap:9px;color:#242520;font:750 clamp(19px,1.52vw,28px)/1 DM,sans-serif;letter-spacing:-.055em}
+.brand strong {color:#686961;font-weight:450}
+.brand img {width:1.55em;height:1.55em}
+.topbar nav {gap:clamp(6px,1.55vw,24px);font-size:clamp(13px,1vw,17px)}
+.topbar nav a {display:grid;align-items:center;min-height:44px;padding:0 3px;color:#5a5a52;font-weight:580}
+.topbar nav a[aria-current],.topbar nav a:hover {color:#23241f;text-decoration:underline;text-underline-offset:6px;background:none;border-radius:0}
+.topbar nav .gear {border:1px solid #d9d8d1;border-radius:50%;width:40px;height:40px;min-height:40px;color:#30312c;font-size:20px}
+.topbar nav .gear:hover,.topbar nav .gear[aria-current] {background:#ecebe4;text-decoration:none}
+.page.library-page {padding-block:clamp(17px,2.1vw,36px) clamp(36px,5vw,84px)}
+.feature {position:relative;display:grid;grid-template-columns:.94fr 1.06fr;gap:clamp(22px,4vw,70px);align-items:stretch;
+  isolation:isolate;min-height:clamp(295px,24vw,425px)}
+.feature-copy {align-self:center;z-index:1;min-width:0;padding:clamp(18px,2.4vw,42px) 0}
+.feature h1 {font:585 clamp(64px,6.8vw,130px)/1 var(--head);letter-spacing:-.056em;word-spacing:.065em;text-wrap:balance}
+.feature-copy p {margin:1.1em 0 1.65em;max-width:39ch;color:#52534d;font-size:clamp(16px,1.18vw,22px);font-weight:450;text-wrap:pretty;line-height:1.5}
+.feature-actions {display:flex;align-items:center;gap:clamp(12px,1.6vw,28px);flex-wrap:wrap}
+.feature-action,.quiet-action {display:inline-flex;align-items:center;justify-content:center;min-height:46px;font:600 clamp(14px,1vw,19px)/1.3 var(--body);text-decoration:none}
+.feature-action {background:#20251e;color:#fffef6;border:0;border-radius:50px;padding:.9em 1.35em;gap:1.4em}
+.feature-action span {font:450 1.35em/1 var(--body);transition:transform .17s ease}
+.feature-action:hover span {transform:translateX(3px)}
+.quiet-action {padding:0 2px;background:transparent;border:0;color:#3f4436;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#8a9075}
+.feature-record {display:block;margin-top:12px;color:#515640;font-size:.82em}
+.feature-record b {margin-left:.45em;font-variant-numeric:tabular-nums}
+.index-heading {display:flex;align-items:center;justify-content:space-between;gap:16px;margin:clamp(24px,3vw,52px) 0 clamp(13px,1.3vw,22px)}
+.index-heading h2 {font:600 clamp(27px,2.65vw,49px)/1.05 var(--head);letter-spacing:-.046em;word-spacing:.055em}
+.profile-link {display:flex;align-items:center;gap:8px;min-height:44px;text-decoration:none;font-size:clamp(13px,.96vw,18px)}
+.profile-link .badgeface {width:30px;height:30px;overflow:hidden;background:#e6e9dc}
+.profile-link .sprite {transform:translateY(-13%) scale(.71);transform-origin:center top}
+.profile-link small {display:block;font:450 11px/1.1 var(--body);color:#62655b}.profile-link b {font-weight:500}.profile-link:hover {text-decoration:underline;text-underline-offset:3px}
+.lesson-index {margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.8vw,34px)}
+.lesson-link {display:block;color:inherit;text-decoration:none;border-radius:16px}
+.lesson-link>.still {aspect-ratio:1.8;border-radius:clamp(13px,1.3vw,21px)}
+.lesson-caption {display:flex;align-items:baseline;justify-content:space-between;gap:5px;margin:clamp(11px,1vw,18px) 0 4px}
+.lesson-caption h3 {font:620 clamp(19px,1.65vw,31px)/1.13 var(--head);letter-spacing:-.035em;word-spacing:.045em}
+.lesson-caption>span {font:500 clamp(17px,1.4vw,25px)/1 var(--body);color:#45463e}
+.lesson-link p {max-width:33ch;color:#5b5c53;line-height:1.42;font-size:clamp(13px,.98vw,18px);font-weight:450;text-wrap:pretty}
+.lesson-link:hover h3 {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+body:not(.playing) :is(a,button,input,select):focus-visible {outline:3px solid #3545b3;outline-offset:3px}
+
+.still {position:relative;display:block;min-width:0;isolation:isolate;overflow:hidden;container-type:inline-size}
+.still i {display:block;position:absolute;font-style:normal}
+.arrangement {position:absolute;inset:0;transition:transform .22s ease-out}
+@media(hover:hover) {.lesson-link:hover .arrangement {transform:scale(1.055)}}
+.feature .still {align-self:stretch;border-radius:clamp(16px,1.8vw,28px)}
+.still-4,.cover-4 {background:#e8ebbf}
+.still-0,.cover-0 {background:#edc8af}
+.still-1,.cover-1 {background:#c9dcd7}
+.still-2,.cover-2 {background:#e5ded2}
+.still-3,.cover-3 {background:#d4deed}
+.loose-leaf {width:39%;height:75%;left:33%;top:9%;transform:rotate(11deg);border-radius:1% 3% 3% 1%;
+  background:linear-gradient(90deg,transparent 11%,#eea499 11.2% 11.65%,transparent 11.9%),repeating-linear-gradient(0deg,#faf7e9 0 7%,#c9d4c8 7.3% 7.6%,#faf7e9 7.95%);box-shadow:1px 3px #70705525}
+.folio {left:20%;top:9%;width:42%;height:81%;overflow:hidden;transform:rotate(-12deg);border-radius:1.5% 5% 5% 2%;
+  color:#f2f1d8;background:#3545b6;box-shadow:1px 2px #c5baa1,2px 4px #efe8d5,3px 5px #475081,5px 9px 0 #73764c20}
+.folio:before {content:"";position:absolute;inset:42% -5% -1% 12%;
+  background:repeating-radial-gradient(ellipse at 102% 112%,transparent 0 9%,#b5c2f2 9.5% 11.7%,transparent 12.2% 17%)}
+.folio:after {content:"";position:absolute;inset:0 auto 0 0;width:5.5%;background:#29389a;border-right:1px solid #6775c9}
+.folio-type {left:14%;top:10%;font:550 clamp(5px,4.4cqw,42px)/1 var(--body);letter-spacing:-.065em}
+.folio b {position:absolute;top:24%;left:14%;font:500 5.5cqw/1 Consolas,monospace;letter-spacing:-.14em}
+.pencil {left:69%;top:18%;height:69%;width:2.55%;transform:rotate(24deg);border-radius:24% 24% 0 0;
+  background:linear-gradient(0deg,transparent 85%,#a4aaa0 85% 87%,#d1d6c6 87% 90%,#dd9b90 90%),
+    linear-gradient(90deg,#d45a38 0 24%,#f89459 25% 63%,#e57043 64%);
+  box-shadow:2px 2px 0 #62674730}
+.pencil:after {content:"";position:absolute;inset:99% 0 -12%;background:linear-gradient(#d5a77e 0 65%,#34382f 67%);clip-path:polygon(0 0,100% 0,50% 100%)}
+
+.pocket-book,.book-back {left:33%;top:13%;width:33%;height:75%;border-radius:2% 6% 6% 2%}
+.book-back {background:#faf3d9;transform:translate(6%,-1%) rotate(9deg);box-shadow:1px 2px #ad846759}
+.pocket-book {transform:rotate(-12deg);background:repeating-linear-gradient(132deg,transparent 0 8%,#f3a18555 8% 9%,transparent 9% 14%),#bf614e;
+  border-left:1.7cqw solid #963f35;box-shadow:1px 2px #f4e3c3,2px 3px #965841}
+.pocket-book b {position:absolute;inset:17% 12% auto 13%;padding:5% 0 7%;background:#f7ecd5;color:#6b4036;
+  font:italic 600 4.8cqw/1 Georgia,serif;text-align:center;border-block:1px solid #ab725e}
+.terminal {left:27%;top:14%;width:46%;height:53%;transform:rotate(-4deg);background:#f1eddb;border-radius:5% 6% 6% 5%;border-right:1cqw solid #b5baaa;border-bottom:1cqw solid #c5c8b7;box-shadow:1px 2px #92a59a80}
+.terminal:after {content:"";position:absolute;bottom:4%;right:7%;height:3%;width:6%;border-radius:2px;background:#568778}
+.screen {inset:9% 8% 17%;padding:5%;border-radius:4%;background:#284e46;box-shadow:inset 1px 2px #1c3e37}
+.screen b {position:absolute;left:12%;top:20%;font:500 7cqw/1 var(--body);color:#bad895}
+.screen i {left:40%;top:36%;width:39%;height:4%;background:#bad5ba}
+.screen i:last-child {width:28%;top:54%}
+.terminal-foot {left:40%;top:62%;width:24%;height:14%;transform:rotate(-4deg);background:#b4bdab;clip-path:polygon(32% 0,67% 0,67% 67%,99% 80%,99% 99%,0 99%,0 80%,32% 67%)}
+.spread {left:24%;top:21%;width:52%;height:61%;transform:rotate(-11deg)}
+.left-leaf,.right-leaf {top:0;width:50%;height:100%;border-block:1.1cqw solid #fcf8e9;box-shadow:0 2px #bdad9e,0 4px #755966;
+  background:repeating-linear-gradient(0deg,#fcf8e9 0 16%,#c8c0bb 16% 17%,#fcf8e9 18%);border-radius:7% 3% 2% 7%;border-left:1.2cqw solid #fcf8e9}
+.left-leaf {left:0;transform:skewY(5deg);border-right:2px solid #c7bdb0}
+.right-leaf {right:0;transform:skewY(-5deg);border-radius:3% 7% 7% 2%;border-right:1.2cqw solid #fcf8e9}
+.spread b {position:absolute;top:19%;right:14%;font:italic 500 9cqw/1 Georgia,serif;color:#b45450;transform:rotate(12deg)}
+.printout {top:13%;left:31%;height:74%;width:37%;transform:rotate(9deg);padding:4%;background:#fbf9ed;color:#354978;box-shadow:2px 3px #8292ab55}
+.printout:before {content:"";position:absolute;inset:0 auto 0 0;width:8%;background:radial-gradient(circle,#c6d0dc 24%,transparent 30%) center/100% 14% repeat-y;border-right:1px dashed #b6c0c6}
+.printout b {font:600 3.45cqw/1.1 Consolas,monospace;white-space:nowrap;letter-spacing:-.08em}
+.printout i {left:23%;top:46%;width:51%;height:2.8%;background:#899ab4}
+.printout i:nth-last-child(2){left:30%;top:55%;width:43%}.printout i:last-child{top:65%;width:26%}
+
+/* Mode preparation, player selection, and score sheets use the same print palette. */
+.page:not(.game-page) .panel {background:#fffefa;border:1px solid var(--line);border-radius:20px;box-shadow:none}
+.page:not(.game-page) .panel h1,.page:not(.game-page) .panel h2 {font-weight:600;letter-spacing:-.055em}
+.page:not(.game-page) .backlink {display:inline-flex;align-items:center;min-height:44px;background:transparent;border:0;padding:0 4px;color:#53564d}
+.page:not(.game-page) .primary {background:#262a23;color:#fffefa;box-shadow:none;border:0;border-radius:28px}
+.page:not(.game-page) :is(.setup-cast,.hero-option,.field select,.field input,.tier-picker select) {background:#f7f7f1;border:1px solid var(--line);box-shadow:none;border-radius:12px}
+.page .setup-foot {border-color:var(--line)}
+.lesson-cover {position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border-radius:20px;padding:clamp(22px,3.2vw,58px);min-height:0}
+.cover-copy {display:block}
+.lesson-cover h1 {margin:0 0 .22em;max-width:11ch;font-size:clamp(46px,4.7vw,102px);letter-spacing:-.068em;font-weight:600;line-height:1.04}
+.lesson-cover .cover-copy p {max-width:35ch;color:#393d37;font-size:clamp(15px,1.12vw,22px);font-weight:450}
+.lesson-cover .still {width:100%;max-width:700px;align-self:center;aspect-ratio:1.95}
+.setup-sheet .tier-choices button,.setup-sheet .segments button {border-radius:24px;border:1px solid var(--line);box-shadow:none;background:#fffefa}
+.setup-sheet :is(.tier-choices,.segments) button[aria-pressed=true] {border-color:#282b26;background:#282b26;color:white;box-shadow:none}
+.setup-cast b:last-child {color:#50544a}
+.setup-cast small {font-weight:450}
+.cast-hero {background-image:none;border:0;border-radius:16px}
+.cast-hero .big {background:transparent}
+.hero-select button[data-preview=true] {outline:2px solid #484f90;outline-offset:-2px}
+.cast-page .hero-option[data-preview=true] {background:#eef0f7}
+.board-panel .list th {background:#f1f2eb;color:#4f554a}
+.board-panel #boardmsg:not(:empty),.unlock-info {background:#f2f1e9;border:0;border-radius:10px;color:#4f5248}
+.prefs input,.filters select {accent-color:#384b93}
+.game-page .playbar {background:#292c28;box-shadow:none}
+.game-page .play-name small,.game-page .play-status {color:#e1e3d8}
+.game-page .pause-btn {color:#fafbf5;background:#3a3f38;border-color:#74796e}
+.game-page .watch {color:#f5f4dd}
+.game-page .overlay-ui {background:#20261cb8}
+.game-page .overlay-ui .panel {border:1px solid #d2d3c7;border-radius:18px;background:#fffdf6;box-shadow:none}
+.game-page .overlay-ui .primary {background:#30372c;border:0;border-radius:24px;box-shadow:none}
+.game-page .lesson-slip:not(.frost-ui) {color:#273028}
+.game-page .result-slip .result-time {color:#2e392c;background:#e4e9cb}
+
+@media(max-width:899px){
+  .feature {min-height:285px}
+  .feature h1 {font-size:clamp(52px,7.8vw,72px)}
+  .feature-copy {padding:15px 0}
+  .feature-copy p {font-size:15px}
+  .lesson-index {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}
+}
+@media(max-width:720px){
+  .topbar,.page:not(.game-page) {width:calc(100% - 32px)}
+  .topbar {height:59px}
+  .topbar nav {gap:5px}
+  .topbar nav a {padding-inline:4px}
+  .topbar nav .gear {margin-left:3px}
+  .brand {gap:5px}.brand strong{display:none}
+  .lesson-cover {display:grid;grid-template-columns:1fr 30%;gap:8px;align-items:center;padding:17px 19px}
+  .lesson-cover h1 {font-size:clamp(30px,5.6vw,43px);max-width:100%}
+  .lesson-cover .cover-copy p {font-size:14px}
+  .lesson-cover .still {aspect-ratio:1.15}
+  .page:not(.game-page) .panel {border-radius:16px}
+}
+@media(max-width:600px){
+  .feature {display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,.87fr);gap:8px 12px;min-height:0;align-items:center}
+  .feature .still {grid-column:2;grid-row:1;width:100%;aspect-ratio:1.26;align-self:stretch;border-radius:14px}
+  .feature .still-4 .arrangement {inset:6% -8%}
+  .feature-copy {display:contents}
+  .feature h1 {grid-column:1;grid-row:1;max-width:5.7ch;font-size:clamp(45px,12vw,65px);line-height:.98}
+  .feature-copy p {grid-column:1/-1;max-width:40ch;margin:.5em 0 .45em;line-height:1.4}
+  .feature-record,.feature-actions {grid-column:1/-1}
+  .feature-actions {gap:15px}.feature-action {padding:.72em 1.05em;gap:12px}
+  .index-heading {margin:25px 0 12px;gap:8px}.index-heading h2{font-size:clamp(23px,6.1vw,30px)}
+  .lesson-index {gap:20px 12px}.lesson-link>.still {aspect-ratio:1.36}.lesson-caption{margin-top:8px}
+  .lesson-caption h3 {font-size:clamp(16px,4.25vw,23px)}
+  .lesson-link p {font-size:13px}
+}
+@media(max-width:355px){
+  .topbar,.page:not(.game-page){width:calc(100% - 24px)}
+  .topbar nav .gear{width:34px;height:34px;min-height:34px}
+
+  .feature-actions {gap:6px 12px}
+  .profile-link {gap:4px}.profile-link .badgeface{width:24px;height:24px}
+  .lesson-index {gap:18px 10px}
+}
+@media(prefers-reduced-motion:reduce){.arrangement,.feature-action span{transition:none}}

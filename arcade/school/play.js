@@ -1,5 +1,6 @@
 import {HEROES,modes,choices,lessons,category,lessonSeed,penalty,practiceHints,unlockFor} from './day.js';
-import {get,show,api,read,save,joy,time,unlocked,setBest,best,esc} from './ui.js';
+import {get,show,api,read,save,joy,time,unlocked,setBest,best,esc,icon} from './ui.js';
+import {primeSound,cue,stopSound} from './sound.js';
 
 let game=null;
 const sheets=new Map();
@@ -27,7 +28,7 @@ function synchronize(g){
 function tick(g){
   if(g!==game||g.phase!=='live')return;
   advanceClock(g);
-  const el=get('watch');if(el)el.textContent=time(g.total+g.current+g.fines);
+  if(g.since!==null && g.watch)g.watch.textContent=time(g.total+g.current+g.fines);
   if(g.cfg.hero===1&&g.plan[g.index].mode!==0&&g.wantsClock&&!g.frozen&&g.current>=g.iceAt)freeze(g);
 }
 function freeze(g){
@@ -42,10 +43,11 @@ function freeze(g){
 function unmount(g){
   clearInterval(g.timer);g.timer=0;g.since=null;g.handle?.dispose();g.handle=null;
 }
-export function resetGame(){if(game){const g=game;game=null;unmount(g);}}
+export function resetGame(){if(game){const g=game;game=null;unmount(g);stopSound();}}
 const errorMessage=err=>err?.message||'Načtení hry se nezdařilo.';
 export async function startGame(cfg,onReturn){
   resetGame();
+  primeSound(read('web-sound',true)!==false);
   const g={cfg,onReturn,cat:category(cfg.mode,cfg.tier),plan:lessons(cfg.mode,cfg.tier),index:0,total:0,fines:0,current:0,since:null,phase:'starting',records:[],review:[],failed:false};
   game=g;show('<div class="narrow panel"><h2>Připravuji učebnu…</h2><div class="actions"><button id="leave">Zrušit</button></div></div>');get('leave').onclick=()=>exit(g);
   try{
@@ -66,24 +68,26 @@ function mount(g,factory){
   g.phase='live';g.current=0;g.since=null;g.wantsClock=true;g.errors=0;g.frozen=false;g.iceAt=10000+Math.random()*10000;
   const title=g.cfg.practice?'Cvičný školní den':g.cfg.mode===4?choices(4)[g.cfg.tier]:choices(mode)[tier];
   const sub=title+(g.plan.length>1?' · '+(g.index+1)+' / '+g.plan.length:'');
-  show('<section id="layout" class="game-layout"><header class="playbar"><div class="play-name"><div><small>'+esc(sub)+'</small><strong>'+modes[mode].name+'</strong></div></div><div class="play-status" id="playstatus"></div><div class="play-right"><span id="watch" class="watch" aria-label="Herní čas">'+time(g.total+g.fines)+'</span><button class="pause-btn" id="pause" aria-label="Pozastavit hru">Ⅱ</button></div></header><div class="lesson-root" id="lesson"></div></section>','game-page');
+  show('<section id="layout" class="game-layout"><header class="playbar"><div class="play-name">'+icon(mode)+'<div><small>'+esc(sub)+'</small><strong>'+modes[mode].name+'</strong></div></div><div class="play-status" id="playstatus"></div><div class="play-right"><span id="watch" class="watch" aria-label="Herní čas">'+time(g.total+g.fines)+'</span><button class="pause-btn" id="pause" aria-label="Pozastavit hru">Ⅱ</button></div></header><div class="lesson-root" id="lesson"></div></section>','game-page');
   const current=()=>game===g&&g.lessonToken===token&&['live','paused'].includes(g.phase);
+  get('layout').dataset.mode=mode;
   if(document.fullscreenEnabled){
     const full=document.createElement('button');full.className='pause-btn';full.type='button';
     full.textContent='⛶';full.setAttribute('aria-label','Přepnout celou obrazovku');full.title='Celá obrazovka';
     full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{full.hidden=true;}};
     get('pause').before(full);
   }
-  const opts={tier,hero:g.cfg.hero,seed:lessonSeed(g.seed,g.index),practice:g.cfg.practice,ranked:g.cfg.ranked,sound:read('web-sound',true)!==false,joystick:joy(),roster:mode===2?g.roster:undefined,
+  g.watch=get('watch');
+  const opts={tier,hero:g.cfg.hero,seed:lessonSeed(g.seed,g.index),practice:g.cfg.practice,ranked:g.cfg.ranked,sound:read('web-sound',true)!==false,cue,joystick:mode===0?joy():undefined,roster:mode===2?g.roster:undefined,
     status(text){if(current())get('playstatus').textContent=text??'';},
-    setCollectionTime(ms){if(current()&&mode===0){g.current=ms;get('watch').textContent=time(g.total+g.current+g.fines);}},
+    setCollectionTime(ms){if(current()&&mode===0&&ms!==g.current){g.current=ms;g.watch.textContent=time(g.total+ms+g.fines);}},
     setClockRunning(value){if(current()){g.wantsClock=Boolean(value);synchronize(g);}},
     mistake(){if(!current())return false;g.errors++;const forgiven=g.cfg.hero===1&&g.errors===1;if(!forgiven)g.fines+=penalty[mode];return forgiven;},
     finish(outcome){if(current())completeLesson(g,outcome);}
   };
   get('pause').onclick=()=>pause(g);synchronize(g);
   g.handle=factory(get('lesson'),opts);
-  g.timer=setInterval(()=>tick(g),90);
+  if(mode!==0)g.timer=setInterval(()=>tick(g),90);
   if(document.hidden)pause(g);
 }
 function completeLesson(g,out){
@@ -98,11 +102,12 @@ function completeLesson(g,out){
   if(g.index+1===g.plan.length||out.caught||(!out.success&&!(g.cfg.mode===4&&g.cfg.tier===3)))return result(g,!g.failed);
   g.index++;g.phase='between';const next=g.plan[g.index];
   if(next.mode===0)g.roster=undefined;
-  show('<div class="narrow panel"><p class="info">'+(g.cfg.practice?'Cvičný školní den':esc(choices(4)[g.cfg.tier]))+' · '+(g.index+1)+' / '+g.plan.length+'</p><h1>'+modes[next.mode].name+'</h1><p class="lead">'+(g.cfg.practice?practiceHints[next.mode]:modes[next.mode].detail)+'</p><div class="personal"><span>Dosavadní čas s tresty</span><strong>'+time(g.total+g.fines)+'</strong></div><div class="actions"><button class="primary" id="next">Pokračovat →</button><button id="stop">Ukončit den</button></div></div>');
+  show('<div class="narrow panel lesson-slip">'+icon(next.mode)+'<p class="info">'+(g.cfg.practice?'Cvičný školní den':esc(choices(4)[g.cfg.tier]))+' · '+(g.index+1)+' / '+g.plan.length+'</p><h1>'+modes[next.mode].name+'</h1><p class="lead">'+(g.cfg.practice?practiceHints[next.mode]:modes[next.mode].detail)+'</p><div class="personal"><span>Dosavadní čas s tresty</span><strong>'+time(g.total+g.fines)+'</strong></div><div class="actions"><button class="primary" id="next">Pokračovat →</button><button id="stop">Ukončit den</button></div></div>');
   get('next').onclick=async()=>{if(g.phase!=='between')return;g.phase='loading';get('next').disabled=true;try{const maker=await component(next.mode);if(g===game)mount(g,maker);}catch(err){if(g===game)loadError(g,err);}};
   get('stop').onclick=()=>requestExit(()=>g.onReturn(g.cfg));
 }
 function pause(g,onLeave){
+  stopSound();
   if(g.phase==='live'){
     advanceClock(g);g.phase='paused';g.since=null;
     if(!g.frozen)g.handle?.pause();
@@ -125,9 +130,11 @@ window.addEventListener('pagehide',()=>{if(game?.phase==='live')pause(game);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&game?.phase==='live'&&document.activeElement?.tagName!=='TEXTAREA'){e.preventDefault();pause(game);}});
 function result(g,won){
   g.phase='result';const cfg=g.cfg,ms=g.total+g.fines,eligible=won&&!cfg.practice;
-  const record=eligible&&setBest(g.cat,cfg.hero,ms),unlock=unlockFor(cfg.mode,cfg.tier,ms,won,cfg.practice),fresh=unlock&&!unlocked(unlock);
+  const unlock=unlockFor(cfg.mode,cfg.tier,ms,won,cfg.practice),fresh=unlock&&!unlocked(unlock);
+  const record=eligible&&setBest(g.cat,cfg.hero,ms);
+  if(won)cue('finish');
   if(fresh)save('web-unlocked-'+unlock,true);
-  show('<div class="narrow panel"><p class="info">'+(cfg.practice?'Cvičný školní den':modes[cfg.mode].name+' · '+choices(cfg.mode)[cfg.tier])+'</p><h1>'+(won?(cfg.practice?'Návod dokončen':'Hotovo!'):'Pokus skončil')+'</h1><strong class="result-time">'+time(ms)+'</strong><div class="result-line"><span>Aktivní hra</span><strong>'+time(g.total)+'</strong></div><div class="result-line"><span>Časové tresty</span><strong>+'+(g.fines/1000)+' s</strong></div>'+(eligible?'<div class="result-line"><span>'+(record?'Nový osobní rekord':'Osobní rekord')+'</span><strong>'+time(best(g.cat,cfg.hero))+'</strong></div>':'')+(fresh?'<p class="lead"><strong>Nová postava: '+HEROES[unlock]+'</strong></p>':'')+(g.review.length?'<details><summary>Projít chyby po řádcích</summary></details>':'')+'<p id="upload" class="info" role="status"></p><button class="btn" id="retry-send" hidden>Odeslat znovu</button><div class="actions"><button id="again" class="primary">'+(cfg.practice?'Do herny':'Hrát znovu')+'</button><button id="leave">'+(cfg.practice?'Zopakovat návod':'Zpět k výběru')+'</button>'+(cfg.ranked?'<button id="leader">Žebříčky</button>':'')+'</div></div>');
+  show('<div class="narrow panel lesson-slip result-slip">'+icon(cfg.mode)+'<p class="info">'+(cfg.practice?'Cvičný školní den':modes[cfg.mode].name+' · '+choices(cfg.mode)[cfg.tier])+'</p><h1>'+(won?(cfg.practice?'Návod dokončen':'Hotovo!'):'Pokus skončil')+'</h1><strong class="result-time">'+time(ms)+'</strong><div class="result-line"><span>Aktivní hra</span><strong>'+time(g.total)+'</strong></div><div class="result-line"><span>Časové tresty</span><strong>+'+(g.fines/1000)+' s</strong></div>'+(eligible?'<div class="result-line"><span>'+(record?'Nový osobní rekord':'Osobní rekord')+'</span><strong>'+time(best(g.cat,cfg.hero))+'</strong></div>':'')+(fresh?'<p class="lead"><strong>Nová postava: '+HEROES[unlock]+'</strong></p>':'')+(g.review.length?'<details><summary>Projít chyby po řádcích</summary></details>':'')+'<p id="upload" class="info" role="status"></p><button class="btn" id="retry-send" hidden>Odeslat znovu</button><div class="actions"><button id="again" class="primary">'+(cfg.practice?'Do herny':'Hrát znovu')+'</button><button id="leave">'+(cfg.practice?'Zopakovat návod':'Zpět k výběru')+'</button>'+(cfg.ranked?'<button id="leader">Žebříčky</button>':'')+'</div></div>');
   if(g.review.length){
     const details=document.querySelector('details');
     const lines=g.review.flatMap(entry=>{
