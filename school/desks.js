@@ -5,11 +5,11 @@ const esc = value => String(value).replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const disable = value => value ? ' disabled' : '';
 
-function pager(page, count) {
+function pager(page, count, notebook = false) {
   return `<nav class="ds-pages" aria-label="Stránky">
     <button data-key="prev" aria-label="Předchozí stránka"${disable(page === 0)}>‹</button>
     <span aria-label="Stránka ${page + 1} z ${count}">${page + 1} / ${count}</span>
-    <button data-key="next" aria-label="Další stránka"${disable(page + 1 >= count)}>›</button>
+    <button data-key="next" aria-label="Další stránka"${notebook ? ' aria-keyshortcuts="E" title="Další stránka (E)"' : ''}${disable(page + 1 >= count)}>›</button>
   </nav>`;
 }
 
@@ -145,9 +145,9 @@ export function mountAttendance(root, opts) {
     const hint = held ? 'V třídní knize najdi stejné jméno.' : 'Hromádka sešitů leží napravo od Skalníka.';
     const action = held ? 'open' : 'take';
     const label = held ? 'Otevřít Bakalář' : 'Vzít sešit';
-    ui.html(`<div class="ds-desk"><div class="ds-scene">
+    ui.html(`<div class="ds-desk"><div class="ds-scene"><div class="ds-art">
       <canvas width="996" height="627" aria-hidden="true"></canvas>
-      <button class="ds-hotspot ds-${action}" data-key="${action}" aria-label="${label} ${held ? 'na počítači' : 'ze stolu'}"></button></div>
+      <button class="ds-hotspot ds-${action}" data-key="${action}" aria-label="${label} ${held ? 'na počítači' : 'ze stolu'}"></button></div></div>
       <section class="ds-slip"><p class="ds-kicker">${held ? 'Sešit v ruce' : s.completed ? 'Zapsáno v třídní knize' : 'Sešity na stole'}</p>
       <h2>${esc(title)}</h2><p>${hint}</p><button class="ds-primary" data-key="${action}">${label} <span aria-hidden="true">›</span></button>
       <div class="ds-meter"><div><span>Zapsané sešity</span><strong>${s.completed} / ${s.order.length}</strong></div>
@@ -277,7 +277,7 @@ export function mountGrading(root, opts) {
         <small>List ${start / 4 + 1} / ${Math.ceil(s.names.length / 4)}</small></section>`;
     const preview = `<button data-key="read" class="ds-preview" aria-label="${esc(pageDescription())} Zvětšit stránku.">${leaf()}
           <span class="ds-zoomlink"><i aria-hidden="true"></i> Zvětšit stránku</span></button>`;
-    const pages = pager(page, s.pageCount);
+    const pages = pager(page, s.pageCount, true);
     const notebook = `<section class="ds-notebook" style="--cover:${covers[current() % covers.length]}"><h3>${esc(notes[page][0])}</h3>
       ${narrow.matches ? pages + preview : preview + pages}</section>`;
     ui.html(`<div class="ds-grading"><div class="ds-gradehead"><div><p class="ds-kicker">Sešit ${current() + 1} / ${s.names.length}</p>
@@ -294,7 +294,7 @@ export function mountGrading(root, opts) {
       <h2>${esc(notes[page][0])}</h2></div><button data-key="close">‹ K sešitům</button></div>
       <div class="ds-viewport${enlarged ? ' enlarged' : ''}"><button data-key="zoom" class="ds-readerleaf"
         aria-label="${esc(pageDescription())} ${enlarged ? 'Celá stránka' : 'Přiblížit text'}">${leaf()}</button></div>
-      <div class="ds-readertools">${pager(page, s.pageCount)}
+      <div class="ds-readertools">${pager(page, s.pageCount, true)}
         <button data-key="zoom" class="ds-zoom">${enlarged ? 'Celá stránka' : 'Přiblížit text'}</button></div>
       <p class="ds-readerhelp">${guidance}</p></section>`, 'zoom');
     if (enlarged) {
@@ -377,12 +377,21 @@ export function mountGrading(root, opts) {
   ui.view.addEventListener('click', e => {
     if (suppressClick) { suppressClick = false; if (e.target.closest('.ds-viewport')) e.stopImmediatePropagation(); }
   }, true);
+  function nextPage(event) {
+    if (event.key.toLowerCase() !== 'e' || event.repeat || event.defaultPrevented ||
+        event.altKey || event.ctrlKey || event.metaKey || event.isComposing ||
+        ui.view.inert || ui.view.closest('[inert]') ||
+        event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    const next = ui.view.querySelector('button[data-key="next"]:enabled');
+    if (next) { event.preventDefault(); next.click(); }
+  }
+  window.addEventListener('keydown', nextPage);
   const reorder = () => { if (ui.view.querySelector('.ds-wood')) ledger(); };
   narrow.addEventListener('change', reorder);
   render();
   return {
     pause() { drag = null; ui.pause(); },
     resume() { ui.resume(); ui.clock(!complete()); },
-    dispose() { narrow.removeEventListener('change', reorder); drag = null; finished = true; ui.dispose(); }
+    dispose() { window.removeEventListener('keydown', nextPage); narrow.removeEventListener('change', reorder); drag = null; finished = true; ui.dispose(); }
   };
 }

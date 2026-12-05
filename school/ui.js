@@ -4,14 +4,16 @@ import {leaderboardOrigin} from './config.js';
 
 export const app=document.getElementById('app');
 export const get=id=>document.getElementById(id);
+const testMode=new URLSearchParams(location.search).get('build')==='test';
+const storagePrefix=testMode?'programko-test:':'programko:';
 const sessionValues=new Map();
 export function read(key,fallback=null){
   if(sessionValues.has(key))return sessionValues.get(key);
-  try{const item=localStorage.getItem('programko:'+key);return item===null?fallback:JSON.parse(item);}
+  try{const item=localStorage.getItem(storagePrefix+key);return item===null?fallback:JSON.parse(item);}
   catch{return fallback;}
 }
 export function save(key,value){
-  try{localStorage.setItem('programko:'+key,JSON.stringify(value));sessionValues.delete(key);}
+  try{localStorage.setItem(storagePrefix+key,JSON.stringify(value));sessionValues.delete(key);}
   catch{sessionValues.set(key,value);}
 }
 export function dayBest(tier){
@@ -21,7 +23,7 @@ export function dayBest(tier){
 export function unlocked(i){
   if(i===0)return true;
   if(!Number.isInteger(i)||i<1||i>=HEROES.length)return false;
-  if(read('web-unlocked-'+i)===true)return true;
+  if(testMode||read('web-unlocked-'+i)===true)return true;
   const record=dayBest(i-1);
   return record!==null && record<=targets[i-1];
 }
@@ -47,8 +49,8 @@ export function setBest(cat,hero,ms){
   return false;
 }
 export const time=format;
-export const staticOnly=!leaderboardOrigin && location.hostname.endsWith('.github.io');
-let browserPlayer;
+export const serviceOrigin=leaderboardOrigin || get('programko-server')?.content || '';
+export const staticOnly=!serviceOrigin && location.hostname.endsWith('.github.io');
 export function show(html,cls=''){
   document.body.classList.toggle('playing',cls==='game-page');
   app.className='page '+cls;app.innerHTML=html;window.scrollTo(0,0);
@@ -57,14 +59,10 @@ export async function api(path,data){
   const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),14000);
   try{
     if(staticOnly)throw Error('Společné žebříčky čekají na připojení herního serveru. Trénink a osobní rekordy už fungují.');
-    const url=new URL('/api/'+path,leaderboardOrigin||location.origin);
-    const cross=url.origin!==location.origin;
-    if(cross&&data){
-      const key='web-player:'+new URL('../',import.meta.url).pathname+':'+url.origin;
-      browserPlayer??=read(key)||crypto.randomUUID();save(key,browserPlayer);
-      data={...data,player:browserPlayer};
-    }
-    const response=await fetch(url,data?{method:'POST',credentials:cross?'omit':'same-origin',headers:{'Content-Type':cross?'text/plain;charset=UTF-8':'application/json'},body:JSON.stringify(data),signal:ctrl.signal}:{signal:ctrl.signal});
+    const url=new URL('/api/'+path,serviceOrigin||location.origin);
+    const options={signal:ctrl.signal,credentials:path.startsWith('board?')?'omit':'include'};
+    if(data)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const response=await fetch(url,options);
     if(!response.headers.get('Content-Type')?.includes('application/json'))throw Error('Žebříčky potřebují herní server. Trénink je dostupný i bez něj.');
     const body=await response.json();
     if(!response.ok)throw Error(body.error||'Server neodpověděl.');

@@ -1,5 +1,6 @@
+import {account} from './account.js';
 import {HEROES,modes,days,targets,perks,choices,category} from './day.js';
-import {app,get,read,save,unlocked,activeHero,dayBest,tint,sprite,back,esc,options,joy,best,time,show,api,staticOnly} from './ui.js';
+import {app,get,read,save,unlocked,activeHero,dayBest,tint,sprite,icon,back,esc,options,joy,best,time,show,api,staticOnly} from './ui.js';
 import {primeSound} from './sound.js';
 let engine,launchId=0;
 
@@ -15,16 +16,8 @@ document.addEventListener('dragstart',event=>{
 const short=['Skalník','Sedlík','Dželo','Max'];
 function navigate(hash){if(location.hash==='#'+hash)render();else location.hash=hash;}
 
-// The same still lifes appear in the lesson index and its preparation screen.
-const stills=[
-  '<i class="book-back"></i><i class="pocket-book"><b>Sešit</b></i>',
-  '<i class="terminal-foot"></i><i class="terminal"><i class="screen"><b>✓</b><i></i><i></i></i></i>',
-  '<i class="spread"><i class="left-leaf"></i><i class="right-leaf"></i><b>+</b></i>',
-  '<i class="printout"><b>int main()</b><i></i><i></i><i></i></i>',
-  '<i class="loose-leaf"></i><i class="folio"><i class="folio-type">Programování</i><b>{ }</b></i><i class="pencil"></i>'
-];
 function still(mode){
-  return `<span aria-hidden="true" class="still still-${mode}"><span class="arrangement">${stills[mode]}</span></span>`;
+  return `<span class="still" aria-hidden="true">${icon(mode)}</span>`;
 }
 function home(guide=false){
   const hero=activeHero(),record=dayBest(0);
@@ -50,7 +43,7 @@ function home(guide=false){
       <section class="roster"><header><h2>Postavy</h2><a id="open-cast" href="#postavy" aria-label="Změnit postavu, nyní ${HEROES[hero]}">Změnit postavu →</a></header><ul>${cast}</ul></section>
     </div></section>`,'library-page');
   if(guide){
-    get('start-guide').onclick=()=>{save('web-tutorial-seen',true);launch(4,0,false,'',true);};
+    get('start-guide').onclick=()=>{save('web-tutorial-seen',true);launch(4,0,false,true);};
     get('skip').onclick=()=>{save('web-tutorial-seen',true);navigate('herna');};
   }
 }
@@ -73,7 +66,7 @@ function setup(mode){
       <button id="cast" class="cast-link setup-cast" type="button">${sprite(hero)}<span><small>Postava</small><strong>${HEROES[hero]}</strong></span><b>Změnit ›</b></button>
       <fieldset class="setup-group"><legend>Typ běhu</legend>
         <div class="segments"><button type="button" id="solo">Trénink</button><button type="button" id="ranked">Soutěžní</button></div>
-        <label class="field" id="name-field">Přezdívka v žebříčku<input id="nickname" autocomplete="nickname" maxlength="20"></label>
+        <p id="name-field" class="info" role="status"></p>
         <p class="info" id="rank-note"></p>
       </fieldset>
       <div class="setup-foot"><div class="personal"><span>Osobní rekord</span><strong id="pb"></strong></div>
@@ -82,12 +75,25 @@ function setup(mode){
     </form></section>`,'setup-page');
   const level=get('level'),oldLevel=read('tier-'+mode,0),tierButtons=get('setup').querySelectorAll('[data-tier]');
   level.value=String(labels[oldLevel]?oldLevel:0);
-  get('nickname').value=read('web-nick','')||'';
+  const accountLine=get('name-field'),start=get('setup').querySelector('[type=submit]');
+  let player=null,loading=false;
+  async function rankedAccount(){
+    if(!ranked || loading)return;
+    loading=true;player=null;refresh();
+    try{
+      const data=await api('account');player=data.name;
+      if(accountLine.isConnected)accountLine.innerHTML=player?'Hraješ jako <strong>'+esc(player)+'</strong>.':'Soutěžní čas se uloží pod jménem tvého účtu.';
+    }catch(err){if(accountLine.isConnected)accountLine.textContent=err.message;}
+    finally{loading=false;if(accountLine.isConnected)refresh();}
+  }
   function refresh(){
     const t=+level.value;
     for(const button of tierButtons)button.setAttribute('aria-pressed',String(+button.dataset.tier===t));
     get('solo').setAttribute('aria-pressed',String(!ranked));get('ranked').setAttribute('aria-pressed',String(ranked));
-    get('name-field').hidden=!ranked;
+    accountLine.hidden=!ranked;
+    if(ranked && loading)accountLine.textContent='Načítám účet…';
+    start.disabled=ranked && loading;
+    start.firstChild.textContent=ranked&&!player&&!loading?'Přihlásit se ':'Spustit hru ';
     get('rank-note').textContent=ranked?(mode===0?'Ověřený pohyb ze hry se zapíše do žebříčku.':'Žebříček měří čas od startu včetně přestávek. Osobní čas počítá hru a tresty.'):
       (staticOnly?'Trénink ukládá rekordy i postavy. Soutěžní režim čeká na připojení žebříčku.':'Osobní rekordy a postavy se ukládají v tomto prohlížeči.');
     const note=[
@@ -103,17 +109,16 @@ function setup(mode){
   get('cast').onclick=()=>navigate('postavy/'+mode);
   level.onchange=()=>{save('tier-'+mode,+level.value);refresh();};
   for(const button of tierButtons)button.onclick=()=>{level.value=button.dataset.tier;level.onchange();};
-  for(const [id,value] of [['solo',false],['ranked',true]])get(id).onclick=()=>{ranked=value;save('web-competitive',value);refresh();};
+  for(const [id,value] of [['solo',false],['ranked',true]])get(id).onclick=()=>{ranked=value;save('web-competitive',value);refresh();if(value)rankedAccount();};
   get('setup').onsubmit=e=>{
-    e.preventDefault();const nick=get('nickname').value.trim().normalize('NFC');
-    if(ranked&&!/^[\p{L}\p{M}\p{N} _.-]{2,20}$/u.test(nick)){get('error').textContent='Zadej 2 až 20 písmen, číslic, mezer nebo znaků ._-';get('nickname').focus();return;}
-    if(ranked)save('web-nick',nick);
-    launch(mode,+level.value,ranked,nick,false);
+    e.preventDefault();
+    if(ranked&&!player){navigate('ucet/'+mode);return;}
+    launch(mode,+level.value,ranked,false);
   };
   get('ranked').disabled=staticOnly;
-  refresh();
+  refresh();rankedAccount();
 }
-async function launch(mode,tier,ranked,nick,practice){
+async function launch(mode,tier,ranked,practice){
   const attempt=++launchId;
   primeSound(read('web-sound',true)!==false);
   try{engine??=await import('./play.js');}
@@ -127,7 +132,7 @@ async function launch(mode,tier,ranked,nick,practice){
   if(attempt!==launchId)return;
   // The current route stays in browser history; a back gesture opens the in-game exit dialog.
   history.pushState(null,'','#hra');
-  engine.startGame({mode,tier,ranked,nick,practice,hero:practice?0:activeHero()},handleReturn);
+  engine.startGame({mode,tier,ranked,practice,hero:practice?0:activeHero()},handleReturn);
 }
 function handleReturn(cfg){navigate(cfg.practice?'herna':'rezim/'+cfg.mode);}
 function characters(origin){
@@ -172,16 +177,16 @@ function characters(origin){
   preview(equipped);
 }
 let viewCleanup;
-function settings(){
-  const touch=matchMedia('(pointer:coarse)').matches;
+async function settings(){
+  const touch=matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints>0;
   const draft=joy();
-  const control=touch?`<h2>Joystick</h2><p class="info">Přetáhni kruh na místo, kde má odpočívat. Šipkami ho jemně posuneš.</p>
-    <div class="joy-preview" id="preview">${sprite(0)}<button type="button" class="joy-circle" id="handle" aria-label="Poloha joysticku"></button></div>
+  const control=touch?`<p class="info">Přesuň joystick prstem nebo šipkami.</p>
+    <div class="stick-preview" id="preview"></div>
     <label class="field">Velikost joysticku <span id="percent"></span><input type="range" min="70" max="145" step="5" id="size"></label>`:
     '<h2>Ovládání na počítači</h2><p class="key-guide"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> nebo šipky pro pohyb po učebně.</p>';
-  show(`<div class="narrow">${back}<form class="panel prefs" id="settings"><h1>Nastavení</h1>${control}
+  show(`<div class="narrow"><form class="panel prefs" id="settings"><header class="prefs-heading"><h1>Nastavení</h1>${back}</header>${control}
     <label class="sound-option"><input id="audio" type="checkbox"> Zvukové efekty, kroky a hlášky</label>
-    <div class="actions"><button class="primary" type="submit">Uložit</button><button id="cancel" type="button">Zrušit</button></div></form></div>`);
+    <div class="actions"><button class="primary" type="submit">Uložit</button><button id="cancel" type="button">Zrušit</button></div></form></div>`,'settings-page');
   get('audio').checked=read('web-sound',true)!==false;
   get('cancel').onclick=()=>navigate('herna');
   get('settings').onsubmit=e=>{
@@ -189,17 +194,32 @@ function settings(){
     const enabled=get('audio').checked;save('web-sound',enabled);primeSound(enabled);navigate('herna');
   };
   if(!touch)return;
-  const area=get('preview'),handle=get('handle'),slider=get('size');
+  const area=get('preview'),slider=get('size'),percent=get('percent');
   slider.value=Math.round(draft.size/90*100);
-  function paint(){const s=draft.size;handle.style.setProperty('--sz',s+'px');handle.style.left=draft.x*(area.clientWidth-s)+'px';handle.style.top=draft.y*(area.clientHeight-s)+'px';get('percent').textContent=slider.value+' %';}
-  const clamp=v=>Math.max(0,Math.min(1,v));
-  let drag=null;
-  handle.onpointerdown=e=>{e.preventDefault();const r=handle.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};handle.setPointerCapture(e.pointerId);};
-  handle.onpointermove=e=>{if(drag?.id!==e.pointerId)return;const r=area.getBoundingClientRect();draft.x=clamp((e.clientX-r.left-area.clientLeft-drag.x)/(area.clientWidth-draft.size));draft.y=clamp((e.clientY-r.top-area.clientTop-drag.y)/(area.clientHeight-draft.size));paint();};
-  handle.onpointerup=handle.onlostpointercapture=()=>{drag=null;};
-  handle.onkeydown=e=>{const d={ArrowLeft:[-.03,0],ArrowRight:[.03,0],ArrowDown:[0,.03],ArrowUp:[0,-.03]}[e.key];if(d){e.preventDefault();draft.x=clamp(draft.x+d[0]);draft.y=clamp(draft.y+d[1]);paint();}};
-  slider.oninput=()=>{draft.size=Math.round(90*(+slider.value)/100);paint();};
-  const observer=new ResizeObserver(paint);observer.observe(area);viewCleanup=()=>observer.disconnect();paint();
+  let preview;
+  function sizeLabel(){percent.textContent=slider.value+' %';}
+  sizeLabel();
+  slider.oninput=()=>{draft.size=Math.round(90*(+slider.value)/100);sizeLabel();preview?.layoutStick();};
+  try{
+    const {loadCollection}=await import('./play.js');
+    const mount=await loadCollection();
+    if(!area.isConnected)return;
+    const tier=Number(read('tier-0',0));
+    function fit(){
+      const width=document.documentElement.clientWidth,height=Math.max(215,window.innerHeight-52);
+      const scale=Math.min(area.clientWidth/width,area.clientHeight/height,1);
+      area.style.setProperty('--field-width',width+'px');
+      area.style.setProperty('--scene-height',height+'px');
+      area.style.setProperty('--scene-scale',scale);
+    }
+    fit();
+    preview=mount(area,{hero:activeHero(),tier:[0,1,2].includes(tier)?tier:0,joystick:draft,editJoystick:true});
+    const observer=new ResizeObserver(fit);observer.observe(area);
+    window.addEventListener('resize',fit);
+    viewCleanup=()=>{observer.disconnect();window.removeEventListener('resize',fit);preview.dispose();};
+  }catch{
+    if(area.isConnected)area.textContent='Náhled učebny se nepodařilo načíst. Obnov stránku a zkus to znovu.';
+  }
 }
 const cache=new Map(),pending=new Map();
 export function invalidateBoard(cat){cache.delete(cat);}
@@ -244,11 +264,12 @@ function render(){
     history.replaceState(null,'','#hra');engine.requestExit(()=>navigate(route+(arg?'/'+arg:'')));return;
   }
   viewCleanup?.();viewCleanup=null;engine?.resetGame();
-  const navRoute=route==='zebricky'||route==='nastaveni'?route:'herna';
+  const navRoute=['zebricky','nastaveni','ucet'].includes(route)?route:'herna';
   document.querySelectorAll('nav a').forEach(el=>{
     if(el.hash==='#'+navRoute)el.setAttribute('aria-current',navRoute===route||!route?'page':'location');
     else el.removeAttribute('aria-current');
   });
+  if(route==='ucet')return account(arg);
   if(route==='zebricky')return board();
   if(route==='nastaveni')return settings();
   if(route==='postavy')return characters(/^[0-4]$/.test(arg)?+arg:undefined);

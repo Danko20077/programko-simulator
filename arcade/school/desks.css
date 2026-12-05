@@ -46,6 +46,12 @@
 .ds .ds-crumb {padding:6px 12px;background:#dcebef;color:var(--ds-blue);font-size:12px;font-weight:750}
 .ds-pages {display:flex;align-items:center;justify-content:space-between;gap:5px;font-weight:700;line-height:1;text-align:center}
 .ds-pages button {padding:0;line-height:.85;font-size:27px;width:36px;min-width:0;min-height:35px;background:var(--ds-green);border:0;color:#fffbed}
+@media (any-pointer:fine) {
+  .ds-pages button[aria-keyshortcuts]::after {
+    content:attr(aria-keyshortcuts);text-transform:lowercase;
+    margin-inline-start:3px;vertical-align:middle;font:600 12px/1 DM,sans-serif;
+  }
+}
 .ds-pages button:disabled {background:#e2e4d7;color:#788175}
 .ds-pages span {min-width:38px;font-size:12px}
 .ds-screenbar .ds-pages button {background:#396578}
@@ -234,3 +240,62 @@
 .ds-gradefeedback { padding: 14px; }
 .ds .ds-preview { background: transparent; }
 
+
+@media (max-width:670px) {
+  .ds .ds-cols {background:#242d2a;color:#d9e3da;font-size:11px;letter-spacing:.04em;}
+  .ds .ds-idcard,.ds .ds-slip,.ds .ds-screen {border-color:var(--ds-line);}
+  .ds .ds-idcard {border-left-color:var(--cover);}
+  .ds .ds-readertools {display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+  .ds-readertools .ds-pages {flex:1;gap:8px;}
+  .ds-readertools .ds-pages span {align-self:center;}
+  .ds .ds-readertools .ds-zoom {align-self:center;margin:0;min-height:44px;padding-inline:12px;}
+  .ds .ds-gradefeedback {padding:12px 4px;}
+}
+
+/* Attendance uses the space below the game clock in standalone and school-day lessons. */
+.game-layout[data-mode="1"] {height:100dvh;}
+.game-layout[data-mode="1"] .lesson-root {display:flex;min-height:0;}
+.game-layout[data-mode="1"] .ds {
+  flex:1;display:grid;container-name:attendance;min-width:0;padding:clamp(6px,1vw,16px);
+  padding-bottom:max(6px,env(safe-area-inset-bottom));
+}
+.game-layout[data-mode="1"] .ds-result {align-self:center;}
+.ds .ds-desk,.ds .ds-register {max-width:none;margin:0;}
+.ds:has(> .ds-desk) {grid-template-rows:minmax(0,1fr);}
+.ds .ds-desk {min-height:0;gap:clamp(8px,1.2vw,20px);align-items:stretch;}
+.ds-scene {background:#151c1c;}
+.ds-art {position:relative;width:100%;}
+.ds .ds-slip {display:flex;flex-direction:column;justify-content:center;padding:clamp(16px,4cqw,42px);}
+.ds-slip h2 {font-size:clamp(30px,8cqw,54px);}
+.ds .ds-slip>p:not(.ds-kicker) {font-size:clamp(16px,3.8cqw,20px);}
+.ds-slip .ds-primary {min-height:52px;font-size:18px;margin-block:clamp(12px,2.4dvh,26px);}
+.ds .ds-register {display:flex;flex-direction:column;gap:8px;}
+.ds-register .ds-idcard {margin:0;}
+.ds-register .ds-screen {flex:1;display:flex;flex-direction:column;}
+.ds-register .ds-row {flex:1;min-height:44px;}
+.ds-register .ds-presence strong {font-size:clamp(16px,4.2cqw,24px);}
+.ds-register .ds-row button i {width:clamp(24px,6cqw,34px);height:auto;aspect-ratio:1;}
+.ds-register .ds-cols {background:#242d2a;color:#d9e3da;}
+.ds-register .ds-registerhint {font-size:clamp(13px,3.2cqw,17px);}
+@container attendance (max-width:594px) {
+  .ds .ds-desk {grid-template-rows:minmax(0,1.3fr) minmax(min-content,1fr);}
+  .ds-desk .ds-scene {align-self:stretch;container-type:size;}
+  .ds-scene .ds-art {
+    position:absolute;right:0;top:50%;transform:translateY(-50%);
+    width:max(100cqw,min(160cqw,calc(100cqh * 332 / 209)));
+  }
+  .ds-art:has(.ds-open) {left:0;right:auto;}
+}
+@container attendance (min-width:595px) {
+  .ds .ds-desk {grid-template-columns:minmax(0,2fr) minmax(210px,1fr);}
+  .ds-desk .ds-scene {align-self:stretch;display:grid;place-items:center;container-type:size;}
+  .ds-scene .ds-art {width:min(100cqw,calc(100cqh * 332 / 209));}
+}
+@media (orientation:landscape) and (max-height:550px) and (min-width:600px) {
+  .ds .ds-register {display:grid;grid-template-columns:minmax(170px,.65fr) minmax(0,1.65fr);}
+  .ds-register .ds-idcard {align-self:start;align-items:flex-start;flex-direction:column;}
+  .ds-register .ds-crumb,.ds-register .ds-cols,.ds-register .ds-registerhint {padding-block:3px;}
+  .ds-register .ds-screenbar {padding-block:0;}
+  .ds-slip h2 {font-size:30px;}
+  .ds .ds-slip {padding:14px;}
+}

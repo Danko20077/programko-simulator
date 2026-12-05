@@ -89,7 +89,7 @@ function grade(q,answer,done){
 
 export function mountExam(root,opts){
   if(!document.getElementById('exam-styles')){
-    const link=element('link');link.id='exam-styles';link.rel='stylesheet';link.href=here('exam.css');document.head.append(link);
+    const link=element('link');link.id='exam-styles';link.rel='stylesheet';link.href=here('exam.css?v=72040e48579b');document.head.append(link);
   }
   const s=createExam(opts);
   const actions=[],review=[];

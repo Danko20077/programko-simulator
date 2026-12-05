@@ -70,18 +70,20 @@ export function mountCollection(root, opts) {
   const events = new AbortController();
   const listen = (el, name, fn) => el.addEventListener(name, fn, {signal:events.signal});
   const local = selector => root.querySelector(selector);
-  const touch = matchMedia('(pointer: coarse)').matches;
+  const editing = Boolean(opts.editJoystick);
+  const touch = matchMedia('(any-pointer: coarse)').matches || navigator.maxTouchPoints > 0;
   const controls = touch ? 'Pohyb tažením kdekoli po mapě.' : 'Pohyb šipkami nebo klávesami WASD.';
   root.innerHTML = `<div class="collection">
     <div class="collection-field">
-      <canvas class="collection-room" tabindex="0" aria-label="${practice?'Cvičná učebna':ROOMS[room]}. Dojdi k sešitům. ${controls}"></canvas>
+      <canvas class="collection-room" tabindex="${editing?-1:0}" aria-label="${practice?'Cvičná učebna':ROOMS[room]}. Dojdi k sešitům. ${controls}"></canvas>
       <div class="collection-count" role="status" aria-atomic="true"></div>
-      <div class="collection-stick" aria-hidden="true"><i></i></div>
+      ${editing ? '<button id="handle" type="button" class="collection-stick" aria-label="Poloha joysticku"><i></i></button>' :
+        '<div class="collection-stick" aria-hidden="true"><i></i></div>'}
       <button type="button" class="collection-zoom"><canvas width="112" height="112" aria-hidden="true"></canvas><span></span></button>
       <div class="collection-ice" hidden><div><strong>Zamrznutí</strong><small>Klepni na ledovou vločku.</small></div>
         <button type="button" aria-label="Rozmrazit">❄</button></div>
     </div>
-    <p class="collection-hint">${touch ? 'Táhni prstem a dojdi k sešitům.' : 'Dojdi k sešitům na lavicích. '+controls}</p>
+    <p class="collection-hint">${editing ? 'Klepnutím nebo tažením nastav polohu joysticku.' : touch ? 'Táhni prstem a dojdi k sešitům.' : 'Dojdi k sešitům na lavicích. '+controls}</p>
   </div>`;
   const field = local('.collection-field'), canvas = local('.collection-room'), ctx = canvas.getContext('2d');
   const stick = local('.collection-stick'), knob = stick.firstElementChild, counter = local('.collection-count');
@@ -89,11 +91,25 @@ export function mountCollection(root, opts) {
   const ice = local('.collection-ice'), iceButton = ice.querySelector('button');
   const atlas = bitmap('../v1/players.png'), background = bitmap(practice ? './practice.png' : '../v1/map'+room+'.png');
   const settings = opts.joystick ?? {};
-  const size = settings.size || 90;
-  stick.style.width = stick.style.height = size+'px';
-  let state = 'play', ready = false, frame = 0, last = 0, carry = 0, overview = room===0;
+  let size = settings.size || 90;
+  let state = editing ? 'preview' : 'play', ready = false, frame = 0, last = 0, carry = 0, overview = room===0;
   let pointer = null, originX = 0, originY = 0, dx = 0, dy = 0, thaw = false, shownCount = -1;
   let width = 0, height = 0, dockX = 0, dockY = 0;
+  const sprites = covers.map(color => {
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 96;
+    book(sprite.getContext('2d'),48,48,0,3,color);
+    return sprite;
+  });
+  function drawBook(i,x,y,angle,size) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.drawImage(sprites[i % sprites.length],-16*size,-16*size,32*size,32*size);
+    ctx.restore();
+  }
+  let previousX = run.x, previousY = run.y;
+  let paintedX, paintedY;
   let pickupAnimationEnd = 0;
 
   function home() {
@@ -138,8 +154,9 @@ export function mountCollection(root, opts) {
     mini.stroke();
     mini.resetTransform();
   }
-  function draw() {
+  function draw(x = run.x, y = run.y) {
     if (!width || !height || state==='disposed') return;
+    paintedX = x; paintedY = y;
     const ratio = canvas.width/width;
     ctx.setTransform(ratio,0,0,ratio,0,0);
     ctx.clearRect(0,0,width,height);
@@ -147,8 +164,8 @@ export function mountCollection(root, opts) {
     const viewWidth = Math.max(32,width-16), viewHeight = Math.max(32,height-Math.min(104,height*.24)-16);
     const scale = Math.min(viewWidth/map.width,viewHeight/map.height)*(overview?1:1.6);
     const w = map.width*scale, h = map.height*scale;
-    const left = w<=viewWidth ? (viewWidth-w)/2 : clamp(viewWidth/2-run.x*scale,viewWidth-w,0);
-    const top = h<=viewHeight ? (viewHeight-h)/2 : clamp(viewHeight/2-run.y*scale,viewHeight-h,0);
+    const left = w<=viewWidth ? (viewWidth-w)/2 : clamp(viewWidth/2-x*scale,viewWidth-w,0);
+    const top = h<=viewHeight ? (viewHeight-h)/2 : clamp(viewHeight/2-y*scale,viewHeight-h,0);
     ctx.save();
     ctx.translate(8,8);
     ctx.beginPath();
@@ -161,16 +178,16 @@ export function mountCollection(root, opts) {
     const coverSize = touch && width<720 ? .8 : .59;
     let remaining;
     for (let i=0;i<map.seats.length;i++) {
-      const s = map.seats[i], picked = run.picked[i], color = covers[i%covers.length];
+      const s = map.seats[i], picked = run.picked[i];
       if (picked<0) {
         remaining = s;
-        book(ctx,s.x,s.y,(i%3-1)*Math.PI*7/180,coverSize,color);
+        drawBook(i,s.x,s.y,(i%3-1)*Math.PI*7/180,coverSize);
       }
     }
     if (atlas.naturalWidth) {
       const pose = Math.round(run.walk*.22*8/(2*Math.PI))%8;
       ctx.save();
-      ctx.translate(run.x,run.y);
+      ctx.translate(x,y);
       ctx.scale(run.facing,1);
       ctx.drawImage(atlas,pose*120,(hero===2?2:0)*144,120,144,-20,-34,40,48);
       ctx.restore();
@@ -178,12 +195,21 @@ export function mountCollection(root, opts) {
     for (let i=0;i<map.seats.length;i++) {
       if (run.picked[i]<0) continue;
       const t = (run.ticks-run.picked[i])/11, s = map.seats[i];
-      if (t<1) book(ctx,s.x+(run.x-s.x)*t,s.y+(run.y-16-s.y)*t-Math.sin(t*Math.PI)*18,-t*.244,(1-t)*coverSize,covers[i%6]);
+      if (t<1) drawBook(i,s.x+(x-s.x)*t,s.y+(y-16-s.y)*t-Math.sin(t*Math.PI)*18,-t*.244,(1-t)*coverSize);
     }
     ctx.restore();
     if (remaining && run.count===map.seats.length-1)
       lastBookCue(ctx,left+remaining.x*scale,top+remaining.y*scale,viewWidth,viewHeight,Math.max(9,11*scale));
     ctx.restore();
+  }
+  function layoutStick() {
+    size = settings.size || 90;
+    stick.style.width = stick.style.height = size+'px';
+    const pad = size/2+7;
+    dockX = pad+Math.max(0,width-2*pad)*clamp(settings.x??.5,0,1);
+    dockY = pad+Math.max(0,height-2*pad)*clamp(settings.y??1,0,1);
+    zoom.classList.toggle('collection-zoom-left',dockX+size/2>width-86 && dockY+size/2>height-95);
+    if (pointer===null) home();
   }
   function resize() {
     width = field.clientWidth;
@@ -191,11 +217,7 @@ export function mountCollection(root, opts) {
     const dpr = Math.min(window.devicePixelRatio || 1,2);
     canvas.width = Math.max(1,Math.round(width*dpr));
     canvas.height = Math.max(1,Math.round(height*dpr));
-    const pad = size/2+7;
-    dockX = pad+Math.max(0,width-2*pad)*clamp(settings.x??.5,0,1);
-    dockY = pad+Math.max(0,height-2*pad)*clamp(settings.y??1,0,1);
-    zoom.classList.toggle('collection-zoom-left',dockX+size/2>width-86 && dockY+size/2>height-95);
-    if (pointer===null) home();
+    layoutStick();
     draw();
   }
   function updateHud() {
@@ -215,7 +237,7 @@ export function mountCollection(root, opts) {
     }
   }
   function zoomLabel() {
-    const action = overview ? 'Přiblížit' : 'Přehled';
+    const action = overview ? 'Přiblížit mapu' : 'Celá mapa';
     zoom.lastElementChild.textContent = action;
     zoom.setAttribute('aria-label',overview?'Přiblížit učebnu':'Zobrazit celou učebnu');
   }
@@ -242,6 +264,7 @@ export function mountCollection(root, opts) {
     while (carry>=1 && !run.done) {
       carry--;
       const [x,y] = axes(), old = run.ticks;
+      previousX = run.x; previousY = run.y;
       step(run,x,y);
       if (old===run.ticks) continue;
       if (run.ticks<=MAX_TICKS) record(actions,x,y);
@@ -259,9 +282,12 @@ export function mountCollection(root, opts) {
       }
       if (pickedUp || wasFrozen!==run.frozen) updateHud();
       opts.setCollectionTime?.(timeMs(run));
-      if (moved || before<pickupAnimationEnd) draw();
       if (moved || pickedUp) drawMini();
     }
+    // Draw between fixed simulation ticks without altering verified positions or timing.
+    const x = previousX + (run.x-previousX)*carry;
+    const y = previousY + (run.y-previousY)*carry;
+    if (x!==paintedX || y!==paintedY || (before!==run.ticks && before<pickupAnimationEnd)) draw(x,y);
     if (run.done) {
       state = 'done';
       clearInput();
@@ -286,6 +312,38 @@ export function mountCollection(root, opts) {
     if (dx || dy) wake();
     knob.style.transform = 'translate('+dx*size/36+'px,'+dy*size/36+'px)';
   }
+  if (editing) {
+    let dragId = null, gripX = 0, gripY = 0;
+    function place(event) {
+      const rect = field.getBoundingClientRect(), pad = size/2+7;
+      const x = (event.clientX-rect.left)*width/rect.width - gripX;
+      const y = (event.clientY-rect.top)*height/rect.height - gripY;
+      settings.x = clamp((x-pad)/Math.max(1,width-2*pad),0,1);
+      settings.y = clamp((y-pad)/Math.max(1,height-2*pad),0,1);
+      layoutStick();
+    }
+    listen(field,'pointerdown',event=>{
+      if (dragId!==null || event.button!==0 || zoom.contains(event.target)) return;
+      const rect = field.getBoundingClientRect(), onStick = stick.contains(event.target);
+      gripX = onStick ? (event.clientX-rect.left)*width/rect.width-dockX : 0;
+      gripY = onStick ? (event.clientY-rect.top)*height/rect.height-dockY : 0;
+      dragId = event.pointerId;
+      field.setPointerCapture(dragId);
+      event.preventDefault();
+      stick.focus({preventScroll:true});
+      place(event);
+    });
+    listen(field,'pointermove',event=>{ if (event.pointerId===dragId) place(event); });
+    listen(field,'lostpointercapture',event=>{ if (event.pointerId===dragId) dragId=null; });
+    listen(stick,'keydown',event=>{
+      const delta = {ArrowLeft:[-.03,0],ArrowRight:[.03,0],ArrowUp:[0,-.03],ArrowDown:[0,.03]}[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      settings.x = clamp(settings.x+delta[0],0,1);
+      settings.y = clamp(settings.y+delta[1],0,1);
+      layoutStick();
+    });
+  }
   listen(window,'keydown',press);
   listen(window,'keyup',event=>keys.delete(event.code));
   listen(window,'blur',clearInput);
@@ -301,8 +359,6 @@ export function mountCollection(root, opts) {
     stick.classList.add('active');
     originX = onStick?dockX:x;
     originY = onStick?dockY:y;
-    stick.style.left = originX+'px';
-    stick.style.top = originY+'px';
     point(event);
   });
   listen(field,'pointermove',event=>{ if (event.pointerId===pointer) point(event); });
@@ -310,11 +366,11 @@ export function mountCollection(root, opts) {
     listen(field,name,event=>{ if (event.pointerId===pointer) releasePointer(); });
   listen(iceButton,'click',()=>{ if (state==='play' && run.frozen) thaw = true; });
   listen(zoom,'click',()=>{
-    if (state!=='play' || run.frozen) return;
+    if ((state!=='play' && state!=='preview') || run.frozen) return;
     overview = !overview;
     zoomLabel();
     draw();
-    canvas.focus({preventScroll:true});
+    if (!editing) canvas.focus({preventScroll:true});
   });
   const observer = new ResizeObserver(resize);
   observer.observe(field);
@@ -332,6 +388,7 @@ export function mountCollection(root, opts) {
     if (state!=='disposed') opts.status?.('Obrázky učebny se nepodařilo načíst. Zkus otevřít učebnu znovu.');
   });
   return {
+    layoutStick,
     pause() {
       if (state!=='play') return;
       state = 'paused';

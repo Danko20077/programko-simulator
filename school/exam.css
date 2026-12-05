@@ -133,3 +133,32 @@
 .ex-sheet .ex-primary {background:#18513f;color:#fffdf1}
 .ex-chat {background:#e2efe6;border-color:#719b83}
 .ex-map-frame:focus-visible {outline:3px solid #bd7a10}
+.ex-layout { max-width: 1180px; }
+.ex-room, .ex-sheet { background: var(--cream); border: 1px solid #ffffff0f; border-radius: 20px; box-shadow: var(--lift); }
+.ex-map { border-radius: 12px; }
+.ex-caption, .ex-tag, .ex-label { color: var(--muted); }
+.ex-watch { color: #d3ead5; background: #1b2c21; border-radius: 12px; }
+.ex-watch[data-state=turning] { background: #ffce75; color: #302008; }
+.ex-watch[data-state=watching] { background: #ffb1a0; color: #371814; }
+.ex-watch progress { accent-color: #704616; }
+.ex-code, .ex-editor { background: #0b0d10; color: #edf2eb; border-color: #626f60; border-radius: 10px; }
+.ex-code { padding: 14px; }
+.ex-button { background: #23282e; color: var(--ink); border-color: #525c50; border-radius: 12px; }
+.ex-sheet .ex-primary { background: #dcebd8; color: #19271c; border-color: transparent; }
+.ex-perk, .ex-cheat { background: #433c30; color: #ffe2af; }
+.ex-chat { background: #303b32; border-color: #505f50; color: var(--ink); }
+.ex-notice { color: #ffc2a3; }
+@media(max-width:670px) {
+  .ex-room { position: sticky; top: 0; z-index: 2; border-radius: 14px; }
+  .ex-actions { position: sticky; bottom: 0; padding-block: 5px; background: var(--cream); z-index: 1; }
+  .ex-keyboard .ex-actions .ex-button { min-height: 36px; }
+}
+
+
+@media(max-width:670px) {
+  .ex-layout .ex-watch {line-height:1.3;}
+  .ex-layout.ex-keyboard .ex-question {background:var(--cream);color:var(--ink);border-radius:8px;}
+  .ex-layout.ex-keyboard .ex-map-frame {background:#252b28;border-color:var(--line);}
+  .ex-layout .ex-actions button {min-height:44px;}
+  .ex-layout.ex-short .ex-actions button {min-height:34px;}
+}
