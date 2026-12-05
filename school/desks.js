@@ -179,6 +179,10 @@ export function mountAttendance(root, opts) {
       <p class="ds-crumb">2. B &nbsp; / &nbsp; Informatika &nbsp; / &nbsp; Docházka</p>
       <div class="ds-cols"><span>Jméno žáka</span><span>Sešit</span><span>Chybí</span></div>
       ${rows}<p class="ds-registerhint${s.wrong >= 0 ? ' wrong' : ''}">${hint}</p></section></div>`, 'back');
+    if(opts.guide && !confirmation){
+      const key=absence ? input.absent+s.absent : input.present+row;
+      ui.view.querySelector(`[data-key="${key}"] i`)?.classList.add('guide-target');
+    }
     opts.status?.(confirmation || absence ? hint : `${s.names[row]}. ${hint}`);
   }
 
@@ -313,6 +317,11 @@ export function mountGrading(root, opts) {
     } else {
       if (reader) showReader();
       else ledger();
+      if(opts.guide){
+        const more=page<s.pageCount-1 && !blank();
+        const key=more?'next':reader?'close':`mark-${current()}-${s.missing[current()]<0?1:-1}`;
+        ui.view.querySelector(`[data-key="${key}"]`)?.classList.add('guide-target');
+      }
       opts.status?.(hint || (reader ? pageDescription() : 'Na řadě je ' + s.names[current()] + '.'));
     }
   }

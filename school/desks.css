@@ -46,12 +46,6 @@
 .ds .ds-crumb {padding:6px 12px;background:#dcebef;color:var(--ds-blue);font-size:12px;font-weight:750}
 .ds-pages {display:flex;align-items:center;justify-content:space-between;gap:5px;font-weight:700;line-height:1;text-align:center}
 .ds-pages button {padding:0;line-height:.85;font-size:27px;width:36px;min-width:0;min-height:35px;background:var(--ds-green);border:0;color:#fffbed}
-@media (any-pointer:fine) {
-  .ds-pages button[aria-keyshortcuts]::after {
-    content:attr(aria-keyshortcuts);text-transform:lowercase;
-    margin-inline-start:3px;vertical-align:middle;font:600 12px/1 DM,sans-serif;
-  }
-}
 .ds-pages button:disabled {background:#e2e4d7;color:#788175}
 .ds-pages span {min-width:38px;font-size:12px}
 .ds-screenbar .ds-pages button {background:#396578}
@@ -298,4 +292,9 @@
   .ds-register .ds-screenbar {padding-block:0;}
   .ds-slip h2 {font-size:30px;}
   .ds .ds-slip {padding:14px;}
+}
+
+@media (any-pointer:fine) {
+  .ds-pages button[aria-keyshortcuts="E"] {position:relative;box-sizing:content-box;padding-inline-start:28px;}
+  .ds-pages button[aria-keyshortcuts="E"]::before {position:absolute;left:4px;top:50%;transform:translateY(-50%);}
 }

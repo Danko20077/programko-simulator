@@ -76,6 +76,7 @@ export function mountCollection(root, opts) {
   root.innerHTML = `<div class="collection">
     <div class="collection-field">
       <canvas class="collection-room" tabindex="${editing?-1:0}" aria-label="${practice?'Cvičná učebna':ROOMS[room]}. Dojdi k sešitům. ${controls}"></canvas>
+      ${opts.guide?'<span class="book-guide" aria-hidden="true"></span>':''}
       <div class="collection-count" role="status" aria-atomic="true"></div>
       ${editing ? '<button id="handle" type="button" class="collection-stick" aria-label="Poloha joysticku"><i></i></button>' :
         '<div class="collection-stick" aria-hidden="true"><i></i></div>'}
@@ -86,6 +87,7 @@ export function mountCollection(root, opts) {
     <p class="collection-hint">${editing ? 'Klepnutím nebo tažením nastav polohu joysticku.' : touch ? 'Táhni prstem a dojdi k sešitům.' : 'Dojdi k sešitům na lavicích. '+controls}</p>
   </div>`;
   const field = local('.collection-field'), canvas = local('.collection-room'), ctx = canvas.getContext('2d');
+  const guide=local('.book-guide');
   const stick = local('.collection-stick'), knob = stick.firstElementChild, counter = local('.collection-count');
   const zoom = local('.collection-zoom'), mini = zoom.querySelector('canvas').getContext('2d');
   const ice = local('.collection-ice'), iceButton = ice.querySelector('button');
@@ -180,7 +182,7 @@ export function mountCollection(root, opts) {
     for (let i=0;i<map.seats.length;i++) {
       const s = map.seats[i], picked = run.picked[i];
       if (picked<0) {
-        remaining = s;
+        if(!remaining || !opts.guide)remaining = s;
         drawBook(i,s.x,s.y,(i%3-1)*Math.PI*7/180,coverSize);
       }
     }
@@ -198,7 +200,16 @@ export function mountCollection(root, opts) {
       if (t<1) drawBook(i,s.x+(x-s.x)*t,s.y+(y-16-s.y)*t-Math.sin(t*Math.PI)*18,-t*.244,(1-t)*coverSize);
     }
     ctx.restore();
-    if (remaining && run.count===map.seats.length-1)
+    if(guide && remaining){
+      const bx=left+remaining.x*scale, by=top+remaining.y*scale;
+      const outside=bx<0 || bx>viewWidth || by<0 || by>viewHeight;
+      const angle=outside?Math.atan2(by-viewHeight/2,bx-viewWidth/2):
+        Math.atan2(by>48?1:-1,bx>48?1:-1);
+      const gap=outside?0:Math.max(11,14*scale);
+      guide.style.left=(8+clamp(bx-gap*Math.cos(angle),6,viewWidth-6))+'px';
+      guide.style.top=(8+clamp(by-gap*Math.sin(angle),6,viewHeight-6))+'px';
+      guide.style.transform='rotate('+angle+'rad)';
+    }else if(remaining && run.count===map.seats.length-1)
       lastBookCue(ctx,left+remaining.x*scale,top+remaining.y*scale,viewWidth,viewHeight,Math.max(9,11*scale));
     ctx.restore();
   }

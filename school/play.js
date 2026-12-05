@@ -19,7 +19,7 @@ export async function loadCollection(){
 async function component(mode){
   if(mode===0)return loadCollection();
   if(mode===3){return (await import('./exam.js')).mountExam;}
-  const [module]=await Promise.all([import('./desks.js'),css('desks.css?v=d35772da0a0f')]);return mode===1?module.mountAttendance:module.mountGrading;
+  const [module]=await Promise.all([import('./desks.js'),css('desks.css?v=82293876d77b')]);return mode===1?module.mountAttendance:module.mountGrading;
 }
 export function isPlaying(){return game!==null&&game.phase!=='result';}
 function advanceClock(g){
@@ -106,7 +106,7 @@ function completeLesson(g,out){
   if(g.index+1===g.plan.length||out.caught||(!out.success&&!(g.cfg.mode===4&&g.cfg.tier===3)))return result(g,!g.failed);
   g.index++;g.phase='between';const next=g.plan[g.index];
   if(next.mode===0)g.roster=undefined;
-  show('<div class="narrow panel lesson-slip">'+icon(next.mode)+'<p class="info">'+(g.cfg.practice?'Cvičný školní den':esc(choices(4)[g.cfg.tier]))+' · '+(g.index+1)+' / '+g.plan.length+'</p><h1>'+modes[next.mode].name+'</h1><p class="lead">'+(g.cfg.practice?practiceHints[next.mode]:modes[next.mode].detail)+'</p><div class="personal"><span>Dosavadní čas s tresty</span><strong>'+time(g.total+g.fines)+'</strong></div><div class="actions"><button class="primary" id="next">Pokračovat →</button><button id="stop">Ukončit den</button></div></div>');
+  show('<div class="narrow panel lesson-slip">'+icon(next.mode)+'<p class="info">'+(g.cfg.practice?'Cvičný školní den':esc(choices(4)[g.cfg.tier]))+' · '+(g.index+1)+' / '+g.plan.length+'</p><h1>'+modes[next.mode].name+'</h1><p class="lead">'+(g.cfg.practice?practiceHints[next.mode]:modes[next.mode].detail)+'</p><div class="personal"><span>Dosavadní čas s tresty</span><strong>'+time(g.total+g.fines)+'</strong></div><div class="actions"><button class="primary" id="next">Pokračovat <span aria-hidden="true">→</span></button><button id="stop">Ukončit den</button></div></div>');
   get('next').onclick=async()=>{if(g.phase!=='between')return;g.phase='loading';get('next').disabled=true;try{const maker=await component(next.mode);if(g===game)mount(g,maker);}catch(err){if(g===game)loadError(g,err);}};
   get('stop').onclick=()=>requestExit(()=>g.onReturn(g.cfg));
 }
@@ -135,10 +135,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&game?.phase==='live
 function result(g,won){
   g.phase='result';const cfg=g.cfg,ms=g.total+g.fines,eligible=won&&!cfg.practice;
   const unlock=unlockFor(cfg.mode,cfg.tier,ms,won,cfg.practice),fresh=unlock&&!unlocked(unlock);
-  const record=eligible&&setBest(g.cat,cfg.hero,ms);
+
   if(won)cue('finish');
   if(fresh)save('web-unlocked-'+unlock,true);
-  show('<div class="narrow panel lesson-slip result-slip">'+icon(cfg.mode)+'<p class="info">'+(cfg.practice?'Cvičný školní den':modes[cfg.mode].name+' · '+choices(cfg.mode)[cfg.tier])+'</p><h1>'+(won?(cfg.practice?'Návod dokončen':'Hotovo!'):'Pokus skončil')+'</h1><strong class="result-time">'+time(ms)+'</strong><div class="result-line"><span>Aktivní hra</span><strong>'+time(g.total)+'</strong></div><div class="result-line"><span>Časové tresty</span><strong>+'+(g.fines/1000)+' s</strong></div>'+(eligible?'<div class="result-line"><span>'+(record?'Nový osobní rekord':'Osobní rekord')+'</span><strong>'+time(best(g.cat,cfg.hero))+'</strong></div>':'')+(fresh?'<p class="lead"><strong>Nová postava: '+HEROES[unlock]+'</strong></p>':'')+(g.review.length?'<details><summary>Projít chyby po řádcích</summary></details>':'')+'<p id="upload" class="info" role="status"></p><button class="btn" id="retry-send" hidden>Odeslat znovu</button><div class="actions"><button id="again" class="primary">'+(cfg.practice?'Do herny':'Hrát znovu')+'</button><button id="leave">'+(cfg.practice?'Zopakovat návod':'Zpět k výběru')+'</button>'+(cfg.ranked?'<button id="leader">Žebříčky</button>':'')+'</div></div>');
+  show('<div class="narrow panel lesson-slip result-slip">'+icon(cfg.mode)+'<p class="info">'+(cfg.practice?'Cvičný školní den':modes[cfg.mode].name+' · '+choices(cfg.mode)[cfg.tier])+'</p><h1>'+(won?(cfg.practice?'Návod dokončen':'Hotovo!'):'Pokus skončil')+'</h1><strong class="result-time">'+time(ms)+'</strong><div class="result-line"><span>Aktivní hra</span><strong>'+time(g.total)+'</strong></div><div class="result-line"><span>Časové tresty</span><strong>+'+(g.fines/1000)+' s</strong></div>'+(eligible?'<div class="result-line"><span id="best-label">Osobní rekord</span><strong id="best-value">'+time(best(g.cat,cfg.hero))+'</strong></div>':'')+(fresh?'<p class="lead"><strong>Nová postava: '+HEROES[unlock]+'</strong></p>':'')+(g.review.length?'<details><summary>Projít chyby po řádcích</summary></details>':'')+'<p id="upload" class="info" role="status"></p><button class="btn" id="retry-send" hidden>Odeslat znovu</button><div class="actions"><button id="again" class="primary">'+(cfg.practice?'Do herny':'Hrát znovu')+'</button><button id="leave">'+(cfg.practice?'Zopakovat návod':'Zpět k výběru')+'</button>'+(cfg.ranked?'<button id="leader">Žebříčky</button>':'')+'</div></div>');
   if(g.review.length){
     const details=document.querySelector('details');
     const lines=g.review.flatMap(entry=>{
@@ -168,16 +168,38 @@ function result(g,won){
   get('again').onclick=()=>cfg.practice?exit(g):startGame(cfg,g.onReturn);
   get('leave').onclick=()=>cfg.practice?startGame(cfg,g.onReturn):exit(g);
   if(cfg.ranked)get('leader').onclick=()=>{save('web-board',{mode:cfg.mode,tier:cfg.tier,hero:0});location.hash='zebricky';};
-  if(!eligible||!g.ticket)return;
+  if(!eligible)return;
+  const actions=get('again').parentElement,choice=document.createElement('div');
+  choice.className='actions';
+  choice.innerHTML='<button class="primary" id="keep-time">Zaznamenat čas</button><button id="omit-time">Nezaznamenat čas</button>';
+  actions.before(choice);actions.hidden=true;
+  const payload=g.ticket?{token:g.ticket.token,log:g.cat<=2?g.records[0].actions:g.records.map(r=>r.actions)}:null;
+  // Verify at the finish line so time spent choosing never counts toward the score.
+  const prepare=()=>api('prepare',payload).then(()=>null,err=>err);
+  let prepared=payload?prepare():null;
+  get('omit-time').onclick=async()=>{
+    if(payload){
+      choice.inert=true;
+      try{await prepared;await api('discard',{token:payload.token});}
+      catch(err){get('upload').textContent=errorMessage(err);choice.inert=false;return;}
+    }
+    choice.remove();actions.hidden=false;get('upload').textContent='Čas se nezaznamenal.';
+  };
+  get('keep-time').onclick=()=>{
+    choice.remove();actions.hidden=false;
+    if(setBest(g.cat,cfg.hero,ms)){get('best-label').textContent='Nový osobní rekord';get('best-value').textContent=time(ms);}
+    if(payload)send();else get('upload').textContent='Čas byl zaznamenán.';
+  };
   const msg=get('upload'),retry=get('retry-send');
   async function send(){
     msg.textContent='Ověřuji výsledek…';retry.hidden=true;
-    const log=g.cat<=2?g.records[0].actions:g.records.map(r=>r.actions);
+    
     try{
-      const data=await api('finish',{token:g.ticket.token,log});
+      const problem=await prepared;if(problem)throw problem;
+      const data=await api('confirm',{token:g.ticket.token});
       msg.textContent='Soutěžní čas '+time(data.ms)+' · nejlepší pořadí celkově: '+data.overall.rank+'. · za postavu: '+data.individual.rank+'.';
       window.dispatchEvent(new CustomEvent('programko-score',{detail:g.cat}));
     }catch(err){msg.textContent='Výsledek se nezapsal. '+errorMessage(err);retry.hidden=false;}
   }
-  retry.onclick=send;send();
+  retry.onclick=async()=>{if(await prepared)prepared=prepare();send();};
 }

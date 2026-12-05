@@ -315,3 +315,69 @@ body:has(.settings-page #preview) {display:grid;grid-template-rows:auto minmax(m
   .site-head .topbar nav a {padding-inline:5px;}
 }
 @media (max-width:365px) {.site-head .brand span {display:none;}}
+
+@media (any-pointer:fine) {
+  button[data-confirm-e]:not(:has(>span[aria-hidden]))::after,
+  button[data-confirm-e]>span[aria-hidden]::before,
+  .ds-pages button[aria-keyshortcuts="E"]::before {
+    content:"E";display:inline-grid;place-items:center;box-sizing:border-box;
+    width:23px;height:24px;border:1px solid currentColor;border-radius:6px;
+    background:color-mix(in srgb,currentColor 8%,transparent);
+    font:700 15px/1 DM,sans-serif;letter-spacing:0;vertical-align:middle;
+  }
+  button[data-confirm-e]:not(:has(>span[aria-hidden]))::after {margin-inline-start:7px;}
+  button[data-confirm-e]>span[aria-hidden] {white-space:nowrap;}
+  button[data-confirm-e]>span[aria-hidden]::before {margin-inline-end:6px;}
+}
+
+body:has(.tutorial-page) .site-head {display:none;}
+
+.page.tutorial-page {display:block;width:min(100%,1600px);margin:0 auto;padding:clamp(8px,2vw,28px);}
+.tutorial-page .tutorial-intro {max-width:none;padding:clamp(14px,2.4vw,36px);margin:0;}
+.tutorial-intro h1 {margin:0 0 16px;font-size:clamp(36px,4vw,64px);}
+.guide-workspace {display:grid;grid-template-columns:minmax(320px,.82fr) minmax(0,1.3fr);gap:clamp(16px,2.5vw,36px);}
+.guide-steps {list-style:none;padding:0;margin:0;display:grid;align-content:start;gap:8px;}
+.guide-steps li {padding:10px 14px;border:1px solid #38413f;border-radius:12px;background:#1a2023;}
+.guide-steps li:has([aria-pressed=true]) {border-color:#90b49b;background:#202d28;}
+.guide-choice {display:flex;align-items:center;gap:10px;background:transparent;color:inherit;text-align:left;width:100%;border:0;padding:0;min-height:44px;cursor:pointer;}
+.guide-choice:disabled {opacity:1;}
+.guide-choice .mode-ico {width:38px;height:38px;background-color:transparent;}
+.guide-choice strong,.guide-stage h2 {font:700 clamp(22px,1.9vw,30px)/1.1 Barlow,sans-serif;}
+.guide-steps p {margin:4px 0;color:#d4dcd5;font-size:clamp(16px,1.2vw,19px);line-height:1.38;}
+.guide-stage {display:flex;flex-direction:column;min-width:0;background:#111719;border-radius:14px;border:1px solid #38413f;overflow:hidden;}
+.guide-stage h2 {margin:0;padding:12px 16px;}
+.guide-stage iframe {flex:1;width:100%;min-height:clamp(450px,61dvh,700px);border:0;border-top:1px solid #38413f;}
+.tutorial-intro #guide-timer {min-height:1.4em;margin:8px 0 0;color:var(--muted);}
+.tutorial-intro .actions {margin-top:4px;}
+@media(max-width:760px){
+  .guide-workspace {display:flex;flex-direction:column;gap:12px;}
+  .guide-steps {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .guide-steps li {padding:6px 8px;}
+  .guide-choice {gap:5px;}
+  .guide-choice strong {font-size:19px;}
+  .guide-choice .mode-ico {width:26px;height:26px;}
+  .guide-steps p {font-size:14px;}
+  .guide-stage iframe {min-height:440px;}
+}
+
+.guide-steps li {padding:0;}
+.guide-steps .guide-choice {display:block;height:100%;padding:12px 16px;border-radius:inherit;}
+.guide-label {display:flex;align-items:center;gap:10px;}
+.guide-copy {display:block;margin-top:5px;color:#d4dcd5;font:400 clamp(16px,1.2vw,19px)/1.4 var(--body);text-transform:none;letter-spacing:normal;}
+.tutorial-intro .actions {margin-top:16px;}
+.podium {display:flex;align-items:end;justify-content:center;gap:8px;margin-block:18px;}
+.podium:empty {display:none;}
+.place {flex:1;min-width:0;display:grid;align-content:center;justify-items:center;gap:5px;text-align:center;overflow-wrap:anywhere;padding:12px 5px;background:#1c2528;border-top:4px solid var(--medal);border-radius:12px 12px 4px 4px;}
+.place b {color:var(--medal);}
+.place strong {font-size:1.15em;}
+.place span {font-variant-numeric:tabular-nums;}
+.place-1 {order:2;min-height:165px;--medal:#f3cd74;}
+.place-2 {order:1;min-height:140px;--medal:#c2d2db;}
+.place-3 {order:3;min-height:118px;--medal:#dca47f;}
+.board-panel table[hidden] {display:none;}
+@media(min-width:1800px){html:has(.site-head):not(:has(.tutorial-page,.game-page)){zoom:1.25;}}
+@media(min-width:2300px){html:has(.site-head):not(:has(.tutorial-page,.game-page)){zoom:1.5;}}
+@media(max-width:760px){.guide-steps .guide-choice {padding:8px;}.guide-copy {font-size:14px;}}
+
+@media(min-width:1800px){.page.tutorial-page {width:min(94vw,2240px);} .guide-choice strong,.guide-stage h2 {font-size:38px;} .guide-copy {font-size:23px;} .guide-stage iframe {min-height:64dvh;}}
+@media(min-width:1100px){.guide-stage:has(iframe[data-lesson="3"]) {align-self:start;width:100%;}.guide-stage iframe[data-lesson="3"] {flex:none;min-height:320px;}}
