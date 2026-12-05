@@ -1,4 +1,4 @@
-import {HEROES,modes,levels,days,targets,perks,practiceHints,choices,category} from './day.js';
+import {HEROES,modes,days,targets,perks,practiceHints,choices,category} from './day.js';
 import {app,get,read,save,unlocked,activeHero,dayBest,tint,sprite,icon,back,esc,options,joy,best,time,show,api,staticOnly} from './ui.js';
 import {primeSound} from './sound.js';
 let engine,launchId=0;
@@ -13,22 +13,68 @@ document.addEventListener('dragstart',event=>{
 },true);
 
 const short=['Skalník','Sedlík','Dželo','Max'];
-const menuButton=(m,detail,attr)=>'<button class="mode-card '+(m===4?'day':'')+'" '+attr+'>'+icon(m)+'<span><strong>'+modes[m].name+'</strong><small>'+detail+'</small></span><i class="arr" aria-hidden="true">→</i></button>';
 function navigate(hash){if(location.hash==='#'+hash)render();else location.hash=hash;}
-function heroBoard(footer){
-  return '<div class="blackboard game-cover"><h1>Programko <b>Simulator</b></h1>'+footer+'</div>';
+
+function campusBuilding(mode){
+  const badges=['<i class="book-cover"></i>','<i class="terminal-screen"></i>','<i class="ledger-pages"></i>','<b class="code-sign">{ }</b>'];
+  const landmarks=['<i class="gable"></i>','<i class="clock-tower"><i class="dial"></i></i>','<i class="reading-wing"></i>','<i class="glass-dome"></i>'];
+  return `<a class="landmark building-${mode}" data-mode="${mode}" href="#rezim/${mode}" title="${modes[mode].detail}">
+    <span class="building-art" aria-hidden="true">
+      <i class="foundation"></i><i class="wing"></i><i class="facade"></i><i class="roof"></i>
+      <i class="chimney"></i><i class="windows"></i><i class="door"></i><i class="awning"></i>${landmarks[mode]}
+      <i class="shop-sign">${badges[mode]}</i>
+    </span>
+    <strong class="map-label">${modes[mode].name}</strong></a>`;
+}
+function campusMap(hero,guide){
+  return `<div class="campus-map" role="group" aria-label="Mapa školního areálu">
+    <div class="grounds" aria-hidden="true">
+      <i class="street vertical"></i><i class="street horizontal"></i>
+      <i class="green quad-nw"></i><i class="green quad-ne"></i><i class="green quad-sw"></i><i class="green quad-se"></i>
+      <i class="grove g1"></i><i class="grove g2"></i><i class="grove g3"></i><i class="grove g4"></i>
+      <i class="grove g5"></i><i class="grove g6"></i><i class="grove g7"></i><i class="grove g8"></i>
+      <i class="bench bn1"></i><i class="bench bn2"></i><i class="bench bn3"></i><i class="bench bn4"></i>
+      <i class="flowers f1"></i><i class="flowers f2"></i><i class="flowers f3"></i>
+      <i class="garden-wall west"></i><i class="garden-wall east"></i>
+      <i class="lamp lp1"></i><i class="lamp lp2"></i><i class="gate"></i>
+      <i class="school-flags"><i></i><i></i><i></i><i></i></i>
+    </div>
+    ${modes.slice(0,4).map((_,i)=>campusBuilding(i)).join('')}
+    <a class="bell-plaza" href="${guide?'#navod':'#rezim/4'}" ${guide?'data-practice':'data-mode="4"'} title="${guide?'Začít cvičný den':modes[4].detail}">
+      <span class="plaza-art" aria-hidden="true"><i class="plinth"></i><i class="bell-frame"></i><i class="school-bell"></i></span>
+      <strong class="map-label">${guide?'Cvičný den':modes[4].name}</strong>
+    </a>
+    <span class="map-player sprite" style="--hero:${hero}" aria-hidden="true"></span>
+  </div>`;
 }
 function home(guide=false){
-  const h=activeHero();
-  const cast='<button class="cast-link" id="open-cast">'+sprite(h)+'<span><small>Tvoje postava</small><strong>'+HEROES[h]+'</strong></span><b>›</b></button>';
-  const footer=guide?'<div class="hero-bottom"><button class="gold" id="start-guide">Začít cvičný den →</button><button id="skip">Přeskočit</button></div>':'<div class="hero-bottom"><button id="guide">Návod ke hře ↗</button></div>';
-  show('<section class="home-grid"><div>'+heroBoard(footer)+(guide?'':cast)+'</div><div><div class="section-head"><h2>'+(guide?'Cvičný školní den':'Vyber herní režim')+'</h2></div>'+(guide?'<p class="lead">Čtyři krátké hodiny tě naučí ovládání. Každou si vyzkoušíš přímo ve hře.</p>':'')+'<div class="menu-stack">'+(guide?practiceHints.map((hint,i)=>'<div class="mode-card">'+icon(i)+'<span><strong>'+modes[i].name+'</strong><small>'+hint+'</small></span></div>'):modes.map((m,i)=>menuButton(i,m.detail,'data-mode="'+i+'"'))).join('')+'</div></div></section>');
+  const hero=activeHero(),record=dayBest(0);
+  const dayAction=guide?'<button type="button" class="arcade-go" id="start-guide">Začít cvičný den <b aria-hidden="true">▶</b></button>':
+    '<a class="arcade-go" href="#rezim/4">Vybrat rozvrh <b aria-hidden="true">▶</b></a>';
+  const timetable=modes.slice(0,4).map((m,i)=>guide
+    ? `<li><div class="practice-lesson"><i aria-hidden="true"></i><span>${m.name}<small>${practiceHints[i]}</small></span></div></li>`
+    : `<li><a href="#rezim/${i}"><i aria-hidden="true"></i>${m.name}<b aria-hidden="true">›</b></a></li>`).join('');
+  show(`<section class="campus">
+    <header class="campus-heading"><div><h1>Školní areál</h1><p>${guide?'U školního zvonu začíná cvičný den.':'Vyber budovu a začni hrát.'}</p></div></header>
+    <div class="campus-grid">
+      <div class="map-case">${campusMap(hero,guide)}</div>
+      <aside class="campus-rail">
+        <section class="day-pass">
+          <div class="pass-top"><i class="pass-icon" aria-hidden="true"></i><h2>${guide?'Cvičný školní den':'Školní den'}</h2></div>
+          <p>${guide?'Čtyři krátké hodiny tě naučí ovládání.':'Všechny čtyři hodiny v jednom běhu.'}</p>
+          <ol class="timetable">${timetable}</ol>
+          ${!guide&&record!==null?`<p class="saved-time">Rekord · Lehký den <strong>${time(record)}</strong></p>`:''}
+          ${dayAction}
+        </section>
+        <a id="open-cast" class="campus-cast" href="#postavy">${sprite(hero)}<span><small>Tvoje postava</small><strong>${HEROES[hero]}</strong></span><b aria-hidden="true">›</b></a>
+        ${guide?'<button class="campus-help" id="skip">Přeskočit návod</button>':'<a class="campus-help" id="guide" href="#navod">Jak se hraje <span aria-hidden="true">↗</span></a>'}
+      </aside>
+    </div></section>`,'campus-page');
   if(guide){
+    function startPractice(){save('web-tutorial-seen',true);launch(4,0,false,'',true);}
+    get('start-guide').onclick=startPractice;
+    app.querySelector('[data-practice]').onclick=e=>{e.preventDefault();startPractice();};
     get('skip').onclick=()=>{save('web-tutorial-seen',true);navigate('herna');};
-    get('start-guide').onclick=()=>{save('web-tutorial-seen',true);launch(4,0,false,'',true);};
-  }else{
-    get('open-cast').onclick=()=>navigate('postavy');get('guide').onclick=()=>navigate('navod');
-    for(const b of app.querySelectorAll('[data-mode]'))b.onclick=()=>navigate('rezim/'+b.dataset.mode);
   }
 }
 function setupScene(mode){
@@ -50,7 +96,7 @@ function setup(mode){
   const levelLabel=mode===0?'Učebna':mode===4?'Rozvrh':'Obtížnost';
   const titles=['Sběr <em>sešitů</em>','<em>Docházka</em>','Kontrola <em>sešitů</em>','Písemka <em>z C</em>','Školní <em>den</em>'];
   show(`${back}<section class="setup-layout">
-    <article class="setup-cover blackboard">
+    <article class="setup-cover blackboard cover-${mode}">
       <div class="cover-copy">${icon(mode)}<h1>${titles[mode]}</h1><p>${modes[mode].detail}</p></div>
       ${setupScene(mode)}
     </article>
@@ -236,7 +282,11 @@ function render(){
     history.replaceState(null,'','#hra');engine.requestExit(()=>navigate(route+(arg?'/'+arg:'')));return;
   }
   viewCleanup?.();viewCleanup=null;engine?.resetGame();
-  document.querySelectorAll('nav a').forEach(el=>{el.removeAttribute('aria-current');if(el.hash==='#'+route)el.setAttribute('aria-current','page');});
+  const navRoute=route==='zebricky'||route==='nastaveni'?route:'herna';
+  document.querySelectorAll('nav a').forEach(el=>{
+    if(el.hash==='#'+navRoute)el.setAttribute('aria-current',navRoute===route||!route?'page':'location');
+    else el.removeAttribute('aria-current');
+  });
   if(route==='zebricky')return board();
   if(route==='nastaveni')return settings();
   if(route==='postavy')return characters(/^[0-4]$/.test(arg)?+arg:undefined);

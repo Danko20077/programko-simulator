@@ -1,0 +1,284 @@
+/* The arcade cabinet surrounds a sunlit campus. All map scenery is HTML and CSS. */
+:root {
+  --night:#22263a; --night-deep:#191d2d; --case:#383c52; --rim:#545975;
+  --ivory:#fff6dd; --butter:#ffce72; --lilac:#c4b8ff;
+}
+body {
+  background-color:var(--night); color:var(--ivory);
+  background-image:radial-gradient(#5f627536 1px,transparent 1px);
+  background-size:9px 9px;
+}
+.site-head {background:#202338;border-bottom:1px solid #52546c;color:var(--ivory)}
+.topbar .brand {color:var(--ivory);gap:.45em}.topbar .brand strong{color:var(--butter)}
+.topbar nav a {color:#e0e0ec}.topbar nav a:hover {color:#ffe7ad}
+.topbar nav a[aria-current] {background:#ffcb71;color:#322a30;box-shadow:0 2px 0 #977044}
+.topbar .gear {border-color:#686a86;background:#303349;color:#fff4d8}
+.topbar,.page.campus-page {width:min(92%,1640px);padding-inline:0}
+.page.campus-page {padding-block:clamp(18px,3.8vh,44px) 32px}
+.campus-heading {margin-bottom:clamp(16px,2.4vh,30px)}
+.campus-heading h1 {font:700 clamp(42px,4.7vw,85px)/.95 var(--head);letter-spacing:-.025em;color:#fff0ce}
+.campus-heading p {margin-top:7px;color:#c7c7da;font-size:clamp(14px,1.08vw,20px)}
+.campus-grid {display:grid;grid-template-columns:minmax(0,2.12fr) minmax(270px,.88fr);gap:clamp(17px,2.1vw,38px);align-items:start}
+.map-case {
+  min-width:0;padding:clamp(5px,.6vw,11px);background:#494958;border:1px solid #7c7990;
+  border-radius:15px;box-shadow:inset 0 2px #91909a,inset 0 -3px #313346,0 6px 0 #141624,0 12px 25px #0f122648;
+}
+.campus-map {
+  position:relative;container-type:inline-size;isolation:isolate;overflow:hidden;
+  width:100%;aspect-ratio:1.55;border-radius:8px;
+  background-color:#cdb17a;
+  background-image:radial-gradient(ellipse at 30% 26%,#fbdea344 0 15%,transparent 50%),
+    radial-gradient(#8e75523b .7px,transparent 1px),radial-gradient(#ffffcd64 .7px,transparent 1px);
+  background-size:auto,7px 9px,12px 13px;
+  box-shadow:inset 0 0 0 2px #544c43;
+}
+.grounds,.grounds i,.campus-map .building-art i,.plaza-art i {display:block;position:absolute;pointer-events:none}
+.grounds {inset:0;overflow:hidden;border-radius:inherit}
+.street {background-color:#e4c38d;border:1px solid #b39669;
+  background-image:radial-gradient(#a1845c50 .75px,transparent 1px);background-size:9px 7px}
+.street.vertical {inset:-1% 43.5%;box-shadow:inset 3px 0 #f3d9a1,inset -3px 0 #c4a676}
+.street.horizontal {inset:43% -1% 42%;box-shadow:inset 0 3px #f7daa3,inset 0 -3px #c5a77c}
+.green {
+  width:38%;height:34%;border-radius:16% 10% 12% 9%/13% 11% 18% 12%;
+  border:2px solid #6f7953;background-color:#94af70;
+  background-image:radial-gradient(ellipse at 30% 60%,#d1d99a55,transparent 70%),
+    repeating-linear-gradient(124deg,transparent 0 15px,#ffffff05 16px 31px),radial-gradient(#61774163 .85px,transparent 1px);
+  background-size:auto,auto,8px 11px;box-shadow:inset 0 4px #bcca8b,inset 3px 0 #b0bf86,inset 0 -5px #86995e,0 4px #ad9770;
+}
+.quad-nw {left:4%;top:6%}.quad-ne{right:4%;top:6%}
+.quad-sw {left:4%;bottom:7%}.quad-se{right:4%;bottom:7%}
+.grove {
+  width:4%;aspect-ratio:.86;border-radius:48% 52% 38% 40%;z-index:1;
+  background:radial-gradient(ellipse at 35% 29%,#b1ce86 0 12%,#91ba75 13% 36%,transparent 37%),
+    radial-gradient(ellipse at 30% 36%,#7aa46b 0 48%,#567e58 50% 75%,#456b4a 76%);
+  border:2px solid #506e50;box-shadow:inset 0 -3px #446648,2px 5px #51644242;
+}
+.grove::before {content:"";position:absolute;top:97%;left:44%;width:18%;height:18%;background:#806849;box-shadow:1px 1px #615b42}
+.g1{left:2%;top:3%}.g2{left:6.4%;top:1%;scale:.8}.g3{right:2%;top:4%}.g4{right:7.1%;top:2%;scale:.7}
+.g5{left:1.4%;bottom:14%}.g6{left:4.7%;bottom:8%;scale:.73}.g7{right:1.6%;bottom:8%}.g8{right:6%;bottom:5%;scale:.8}
+.bench {width:5.5%;height:1.55%;border:1px solid #6a6249;background:linear-gradient(#efd491 0 34%,#ae814c 36% 49%,#d0a669 53%);border-radius:2px;box-shadow:1px 3px #8f8059;transform:rotate(-5deg)}
+.bn1{top:35%;left:35%}.bn2{top:32%;right:35%}.bn3{bottom:12%;left:34%}.bn4{bottom:12%;right:35%}
+.flowers {width:4px;height:4px;background:#ffe19b;border-radius:50%;box-shadow:5px 2px #d26959,9px -2px #fff2bd,-2px -3px #cc7965,12px 1px #f7cf79,5px 5px #608a54}
+.f1 {top:11%;left:13%}.f2{bottom:9%;left:30%}.f3{bottom:31%;right:7%}
+.gate {left:42%;right:42%;bottom:-1%;height:4%;border:3px solid #7d7560;background:repeating-linear-gradient(90deg,#9c8b73 0 2px,#e6d3ac 2px 13%);box-shadow:0 -3px #f5dfb6}
+.landmark,.bell-plaza {
+  position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  text-decoration:none;color:#fff8df;text-align:center;border-radius:6px;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;z-index:2;
+}
+.landmark {width:33%;height:36%;--roof:#d79253;--roof-dark:#9b6144;--roof-light:#f5c381;--wall:#f8deb0;--wall-shade:#b99270;--sign:#ae613b}
+.building-0 {left:6.75%;top:3.3%}
+.building-1 {right:6.75%;top:3.3%;--roof:#6faaa2;--roof-dark:#466f74;--roof-light:#a6d0bb;--wall:#dae0c4;--wall-shade:#9bab9f;--sign:#42786f}
+.building-2 {left:6.75%;bottom:8%;--roof:#aa7597;--roof-dark:#71516f;--roof-light:#d29db5;--wall:#f1d7b4;--wall-shade:#bea18c;--sign:#8a5d7c}
+.building-3 {right:6.75%;bottom:8%;--roof:#688caa;--roof-dark:#476883;--roof-light:#a6cad3;--wall:#e6d4ad;--wall-shade:#aaa18a;--sign:#455c7e}
+.building-art {position:relative;display:block;width:79%;height:77%;filter:drop-shadow(2px 3px 0 #514c504c);transition:transform .16s ease;transform-origin:center bottom}
+.foundation {inset:auto 2% 0 2%;height:19%;background:repeating-linear-gradient(0deg,#d9ccac 0 24%,#ae9b7f 26% 32%);border:2px solid #6c695c;border-radius:5px;transform:skewX(-11deg)}
+.facade {inset:35% 12% 7% 7%;border:2px solid #535453;background:linear-gradient(var(--wall-shade) 0 10%,transparent 11% 85%,#a29479 86% 89%,transparent 90%),var(--wall);box-shadow:inset 4px 0 #fff6cf70}
+.wing {inset:33% 4% 11% auto;width:15%;border:2px solid #535453;background:repeating-linear-gradient(0deg,transparent 0 15%,#776d6240 15% 17%),var(--wall-shade);transform:skewY(-18deg);transform-origin:left bottom}
+.roof {inset:14% 6% 53% 2%;border:2px solid #444d4d;border-bottom-width:4px;box-shadow:inset 0 4px var(--roof-light),inset 0 -4px var(--roof-dark),0 3px var(--roof-dark);background:repeating-linear-gradient(88deg,transparent 0 12%,#31485136 12.5% 13.5%,#ffffff24 14% 15%),var(--roof);transform:skewX(-13deg);border-radius:3px}
+.chimney {left:67%;top:7%;width:15%;height:14%;background:#cfb897;border:2px solid #5e6057;box-shadow:inset -4px 0 #9e937e}
+.chimney::before {content:"";position:absolute;inset:-3px -3px auto;height:29%;background:#ede2bf;border:1px solid #67685c}
+.windows {left:12%;right:19%;top:54%;height:24%;border:2px solid #596663;box-shadow:0 2px #ae957a;
+  background:repeating-linear-gradient(90deg,transparent 0 20%,#ead6b2 20.5% 24%,#647771 24% 25%),
+  linear-gradient(0deg,transparent 61%,#f1dfbf 62% 69%,transparent 70%),
+  repeating-linear-gradient(130deg,transparent 0 15%,#cbf0df77 16% 21%,transparent 22% 30%),#78a7a5}
+.door {inset:auto 41% 7% auto;height:36%;width:20%;border:2px solid #525752;border-bottom:0;background:linear-gradient(90deg,#4f6b6b 0 9%,#86a8a4 10% 56%,#667e73 57% 63%,#566764 64%);box-shadow:0 0 0 3px var(--wall)}
+.awning {left:34%;width:29%;top:54%;height:9%;border:1px solid #565850;background:var(--roof-dark);box-shadow:inset 0 2px var(--roof-light),1px 2px #7f7f65}
+.shop-sign {left:29%;top:11%;width:37%;height:36%;display:grid!important;place-items:center;border:2px solid #424e4b;background:var(--sign);border-radius:5px;box-shadow:inset 0 2px #ffffff57,0 3px #515953}
+.shop-sign i {position:relative!important;display:block;border:1.5px solid #493e4a}
+.book-cover {width:42%;height:72%;border-radius:1px;background:linear-gradient(90deg,#9f5039 0 19%,transparent 20%),linear-gradient(#f4b65f 24%,#fff0c8 25% 44%,#e89251 45%);transform:rotate(-13deg);box-shadow:2px 1px #fad295}
+.building-1 .roof {height:29%;top:19%;background:repeating-linear-gradient(0deg,transparent 0 23%,#37696f55 24% 27%),var(--roof)}
+.building-1 .shop-sign {top:10%;width:39%;background:#394e58}
+.terminal-screen {width:73%;height:64%;border-radius:3px;background:repeating-linear-gradient(0deg,#80c8b6 0 16%,#9fddc0 17% 23%)}
+.terminal-screen::after {content:"";position:absolute;width:23%;height:35%;left:27%;top:14%;border:solid #2e6856;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.building-2 .roof {height:36%;top:11%;background:repeating-linear-gradient(0deg,transparent 0 24%,#67436355 25% 29%),var(--roof)}
+.building-2 .chimney {left:12%}.building-2 .shop-sign {transform:rotate(-4deg);border-radius:50% 50% 5px 5px}
+.ledger-pages {width:62%;height:56%;background:linear-gradient(90deg,#fff1ce 0 45%,#ad906c 46% 52%,#fff2d6 53%);transform:rotate(-4deg)}
+.building-3 .shop-sign {width:44%;left:27%;background:#354a62}
+.code-sign {font:700 clamp(13px,3cqw,39px)/1 monospace;color:#c7f5de}
+.building-3 .chimney {height:10%;width:21%;top:13%;left:12%;background:repeating-linear-gradient(90deg,#667d80 0 12%,#b8bbb0 13% 23%)}
+.map-label {display:block;position:relative;max-width:100%;padding:.28em .66em .34em;border:2px solid #343546;border-radius:5px;
+  background:#393e59;color:#fff6de;font:700 clamp(14px,2.55cqw,33px)/1.07 var(--head);letter-spacing:.015em;
+  box-shadow:inset 0 2px #757893,inset 0 -2px #292e47,0 3px #58534e;white-space:nowrap;margin-top:1%}
+.landmark:focus-visible,.bell-plaza:focus-visible {outline:3px solid #392e68;outline-offset:3px}
+@media (hover:hover) {
+  .landmark:hover .building-art,.bell-plaza:hover .plaza-art {transform:translateY(-3px)}
+  .landmark:hover .map-label,.bell-plaza:hover .map-label {background:#594c80;color:#fff1b7}
+}
+.landmark:active .map-label,.bell-plaza:active .map-label {transform:translateY(2px)}
+.bell-plaza {left:38%;width:24%;top:38%;height:23%;z-index:3}
+.plaza-art {display:block;width:72%;height:75%;position:relative;filter:drop-shadow(1px 2px 0 #655d4a5e);transition:transform .16s ease}
+.plinth {inset:39% 0 0;background:radial-gradient(ellipse,#bbc9ac 0 51%,#748f80 52% 57%,#d2d0ad 58% 71%,#848e79 72%);border:2px solid #697669;border-radius:50%;box-shadow:0 4px #8a907c,0 6px #6c7569}
+.bell-frame {inset:10% 23% 24%;border:clamp(3px,.64cqw,8px) solid #626963;border-bottom:none;box-shadow:inset 0 2px #daca9e,inset 2px 0 #a9ad91,2px 0 #c2b694;border-radius:3px}
+.school-bell {left:36%;top:17%;width:29%;height:43%;border:2px solid #a87a3d;border-radius:50% 50% 23% 23%;background:linear-gradient(94deg,#c28842,#f6bc5e 25% 46%,#ffe4a0 47% 54%,#edb251 55% 78%,#c18a41)}
+.school-bell::after {content:"";position:absolute;left:-18%;right:-18%;height:23%;bottom:-7%;border:1px solid #9a7648;background:#ffcd72;border-radius:5px;box-shadow:0 3px #a37c49}
+.bell-plaza .map-label {background:#70532e;color:#fff0bf;box-shadow:inset 0 2px #ad8b54,0 3px #645542;font-size:clamp(13px,2.15cqw,27px)}
+.map-player {position:absolute;left:50%;bottom:12%;transform:translateX(-50%);z-index:1;pointer-events:none;filter:drop-shadow(1px 2px 0 #8e795b77)}
+
+/* A timetable ticket, with a punched edge and the same brass action key as the plaza. */
+.campus-rail {display:grid;gap:14px}
+.day-pass {
+  position:relative;overflow:hidden;padding:clamp(20px,2.1vw,36px);
+  color:#302f41;background:#f8eed5;border:2px solid #161b2b;border-radius:10px;
+  box-shadow:inset 0 5px #ab93c9,0 4px #141829;
+}
+.day-pass::after {content:"";position:absolute;top:0;right:9px;width:16px;height:7px;background:#ae95c9;transform:skewX(-19deg);pointer-events:none}
+.pass-top {display:flex;align-items:center;gap:12px}
+.pass-top h2 {font-size:clamp(30px,2.9vw,54px);color:#322f42;line-height:1}
+.pass-icon {width:27px;height:30px;flex:none;transform:rotate(-7deg);border:2px solid #464458;border-radius:3px;
+  background:linear-gradient(to bottom,#987eb8 0 23%,transparent 24%),repeating-linear-gradient(90deg,transparent 0 22%,#a6a2a3 23% 26%),repeating-linear-gradient(0deg,#fff1ce 0 23%,#a8a2a1 24% 27%);box-shadow:2px 2px #c9b894}
+.day-pass>p {font-size:clamp(14px,1vw,19px);color:#534e5b;line-height:1.45;margin:10px 0 14px}
+.timetable {list-style:none;padding:0;margin:0 0 15px;border-block:1px dashed #bbb09b}
+.timetable li {border-bottom:1px solid #dcd0b6}
+.timetable li:last-child {border-bottom:0}
+.timetable a {min-height:44px;display:grid;grid-template-columns:19px minmax(0,1fr) 12px;gap:11px;align-items:center;
+  text-decoration:none;color:#373949;font:700 clamp(19px,1.52vw,28px)/1.15 var(--head);padding:4px 2px}
+.timetable i {height:13px;width:13px;background:var(--swatch);border:1.5px solid #5d554e;box-shadow:1px 2px #c7bba2,inset 0 2px #fff5;border-radius:3px;transform:rotate(-5deg)}
+.timetable li:nth-child(1){--swatch:#e8a163}.timetable li:nth-child(2){--swatch:#75b5ac}.timetable li:nth-child(3){--swatch:#be92ad}.timetable li:nth-child(4){--swatch:#82a8ca}
+.timetable a b {font:600 19px/1 var(--body);color:#69636a}
+.timetable a:hover {color:#644481;background:#f2e5cf}
+.practice-lesson {display:flex;align-items:flex-start;gap:12px;padding:8px 2px;color:#373949;font:700 clamp(18px,1.45vw,26px)/1.12 var(--head)}
+.practice-lesson i {flex:none;margin-top:4px}
+.practice-lesson small {display:block;margin-top:3px;color:#57505b;font:500 clamp(13px,.95vw,17px)/1.35 var(--body)}
+.arcade-go {width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#ffd077;border:2px solid #5d4b3b;border-radius:6px;box-shadow:inset 0 2px #ffe9ae,inset 0 -3px #dfa558,0 3px #887357;
+  padding:.55em .85em;color:#322b32;text-decoration:none;font:700 clamp(20px,1.6vw,29px)/1.05 var(--head)}
+.arcade-go b {font:700 .65em var(--body)}.arcade-go:hover{background:#ffde9a}.arcade-go:active{transform:translateY(2px);box-shadow:inset 0 1px #ffdead}
+.saved-time {display:flex;justify-content:space-between;align-items:center}.saved-time strong{font-variant-numeric:tabular-nums}
+.campus-cast {display:flex;align-items:center;gap:13px;text-decoration:none;color:var(--ivory);background:#33384c;border:1px solid #666981;
+  padding:12px 16px;border-radius:8px;box-shadow:inset 0 2px #ffffff12,0 3px #151827}
+.campus-cast .badgeface {border-radius:8px;background:#ded1ab;border:2px solid #141d2e;box-shadow:inset -2px -2px #b5a98b}
+.campus-cast small {display:block;color:#cecedd;font-size:.81em}.campus-cast strong{display:block;font:700 clamp(22px,1.8vw,33px)/1.1 var(--head)}
+.campus-cast>b {margin-left:auto;color:var(--butter);font-size:24px}.campus-cast:hover{background:#404258}
+.campus-help {justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:3px 4px;border:0;background:transparent;
+  font:650 .94em var(--body);text-decoration:underline;text-underline-offset:4px;color:#ded9f2}
+.campus-help:hover{color:white}
+.campus button:focus-visible,.campus a:not(.landmark,.bell-plaza):focus-visible {outline:3px solid #9a7cc9;outline-offset:3px}
+
+/* Carry the cabinet materials through preparation, play and results. */
+.page:not(.game-page) .panel {color:#293949;background:#fff6e2;border:2px solid #4d4a57;border-radius:10px;box-shadow:inset 0 3px #fffcf1,0 4px #151b2a}
+.page .backlink {color:#eee9fc;background:#34374e;border-color:#62627a}
+.page:not(.game-page) .primary {background:#393952;color:#fff4d8;border-color:#292b41;box-shadow:inset 0 2px #68647f,0 2px #252839}
+.page .setup-foot .start-game,.page .result-slip #again {background:#ffcf74;color:#362e34;border:2px solid #63513d;box-shadow:inset 0 2px #fff0bb,0 3px #ab9471}
+.setup-cover.blackboard {background-color:#34364f;background-image:repeating-linear-gradient(135deg,transparent 0 16px,#ffffff03 17px 18px);border:2px solid #161c2c;box-shadow:inset 0 3px #726482,0 4px #131827}
+.setup-cover::after {background:#a390b2;border-top:2px solid #d6bdd7;height:6px}
+.setup-cover h1 em {color:#ffd27b}.cover-copy p{color:#e4dff0}
+.setup-cast.cast-link {background:#eee9d9;border-color:#c1bba8}
+.page .tier-choices button[aria-pressed=true],.page .segments button[aria-pressed=true] {background:#504864;border-color:#494058;color:white;box-shadow:inset 0 1px #8e829b}
+.page .cast-hero {background-color:var(--tint);box-shadow:inset 0 2px #fff8,0 2px #c3b9a2}
+.page .hero-select button[data-preview=true] {outline-color:#736186;background:#ede5ef}
+.game-page .playbar {background:#303349;color:#fff3dc;box-shadow:inset 0 -2px #1f2538}
+.game-page .play-name small,.game-page .play-status {color:#dbdae6}
+.game-page .pause-btn {background:#41465f;border-color:#74758c}
+.game-page .play-right .watch {color:#ffda8b}
+.game-layout {color:#293a38;background-color:#f5efdF}
+.game-page .overlay-ui .panel {color:#302f40;background:#fff5df;border:2px solid #454351;box-shadow:0 5px #292939}
+.page .result-slip {border-top:5px solid #ab8fbd}
+.lesson-root .ex-sheet {border-color:#b3aaa4}
+.lesson-root .ex-code {border-color:#8977a6;background:#eeeaf0;color:#332f46}
+.lesson-root .ex-button.ex-primary,.ds .ds-primary {background:#41465e;color:#fff6e1;border-color:#33374d}
+.lesson-root .ex-editor:focus {border-color:#7c6696;outline-color:#d5c7df}
+.lesson-root .ds-screenbar {background:#39465c}
+.ds .ds-student.current {box-shadow:inset 3px 0 #876c9f}
+.campus a,.campus button {touch-action:manipulation}
+@media(min-width:1600px){.timetable a{min-height:56px}.pass-icon{width:37px;height:40px}}
+@media(max-width:899px){
+  .campus-grid {grid-template-columns:minmax(0,1.65fr) minmax(230px,1fr);gap:14px}
+  .campus-map {aspect-ratio:1.12}
+  .topbar,.page.campus-page {width:95%}
+  .day-pass {padding:16px}.pass-top{gap:9px}.pass-top h2{font-size:29px}
+  .building-art {height:70%}.grove{width:5%}
+}
+@media(max-width:700px){
+  .topbar,.page.campus-page {width:100%;padding-inline:max(12px,env(safe-area-inset-left))}
+  .page.campus-page {padding-top:15px}
+  .campus-heading {margin-bottom:12px}.campus-heading h1 {font-size:38px}
+  .campus-heading p {margin-top:4px;font-size:14px}
+  .campus-grid {grid-template-columns:1fr;gap:15px}
+  .campus-map {aspect-ratio:1.09}
+  .campus-rail {gap:10px}.day-pass{padding:16px}
+  .timetable {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:13px;margin-bottom:12px}
+  .timetable li:nth-last-child(2) {border-bottom:0}
+  .timetable a {min-height:44px;font-size:17px;gap:5px;grid-template-columns:14px minmax(0,1fr) 8px}
+  .timetable i {width:10px;height:10px}.day-pass>p{margin:6px 0 11px}
+  .landmark{height:36%;width:39%}.building-0,.building-2{left:2%}.building-1,.building-3{right:2%}
+  .building-art {width:77%;height:72%}.map-label {padding:.25em .48em .32em;font-size:clamp(15px,3.8cqw,23px)}
+  .bell-plaza {left:34%;width:32%;top:38.5%;height:23%}
+  .bell-plaza .map-label {font-size:clamp(14px,3.5cqw,21px)}
+  .plaza-art {width:59%}.map-player {bottom:10%;scale:.82;transform-origin:center bottom}
+  .arcade-go {min-height:46px}.campus-cast .badgeface{width:44px;height:44px}
+}
+@media(max-width:355px){.map-label{font-size:14px}.campus-heading h1{font-size:34px}.day-pass{padding:13px}}
+@media(prefers-reduced-motion:reduce){.building-art,.plaza-art{transition:none}}
+
+/* Each roof identifies a lesson even when its sign is too small to read. */
+.campus-map {border-bottom:2px solid #867855}
+.street.vertical,.street.horizontal {
+  background-image:linear-gradient(90deg,transparent 49%,#ac8e6436 50% 51%,transparent 52%),
+    repeating-linear-gradient(0deg,transparent 0 94%,#ac8e6436 95% 100%),
+    radial-gradient(#a1845c50 .75px,transparent 1px);
+  background-size:5.7cqw 2.7cqw,5.7cqw 2.7cqw,9px 7px;
+}
+.green {border-radius:1.75cqw 2.8cqw 2cqw 1.4cqw}
+.garden-wall {height:2.1%;width:17%;bottom:1.5%;border-block:1px solid #6f735e;background:repeating-linear-gradient(90deg,#857e67 0 2%,transparent 2.5% 13%),linear-gradient(#e9d8b8 0 35%,#b1aa8d 38%);box-shadow:0 2px #91846488}
+.garden-wall.west{left:15%}.garden-wall.east{right:15%}
+.garden-wall::before,.garden-wall::after {content:"";position:absolute;bottom:-1px;width:8%;height:145%;background:linear-gradient(#efe3c1 0 24%,#afa38a 26%);border:1px solid #7d7862}
+.garden-wall::before{left:0}.garden-wall::after{right:0}
+.lamp {width:.6%;height:4.7%;bottom:8%;background:linear-gradient(90deg,#4c625a 45%,#899983 46%);border-bottom:3px solid #6f7767;z-index:1}
+.lamp::before {content:"";position:absolute;left:-85%;width:270%;height:40%;top:-21%;border:1px solid #696d62;background:#ffdea0;box-shadow:inset -2px -2px #dca35b;border-radius:45% 45% 30% 30%}
+.lp1{left:44.4%}.lp2{right:44.4%}
+.building-0 .facade {background:linear-gradient(0deg,#c59b7c 0 8%,transparent 9%),repeating-linear-gradient(0deg,transparent 0 21%,#b589672d 22% 24%),#f1cb98}
+.building-0 .roof {height:39%;top:12%;background:repeating-linear-gradient(0deg,transparent 0 20%,#855d495e 21% 26%,#ffe4ae4d 27% 31%),repeating-linear-gradient(92deg,transparent 0 18%,#915e4a77 19% 20%),#da986b}
+.gable {top:3%;left:28%;width:40%;height:48%;background:#56534c;clip-path:polygon(50% 0,100% 50%,93% 54%,93% 100%,8% 100%,8% 55%,0 51%)}
+.gable::before {content:"";position:absolute;inset:5% 5% 0;background:linear-gradient(135deg,#d9a774 0 30%,#f2d69f 31%);clip-path:polygon(50% 0,100% 53%,93% 56%,93% 100%,8% 100%,8% 55%,0 53%)}
+.building-0 .shop-sign {width:27%;left:34.5%;top:25%;height:24%;background:#ad6148;border-radius:2px}
+.building-0 .windows {border-radius:10% 12% 0 0}.building-0 .awning {height:7%;top:57%}
+.building-1 .building-art {width:79%;height:88%}
+.building-1 .facade{inset:49% 13% 7% 9%}.building-1 .roof{top:36%;height:22%;left:8%;right:5%}
+.building-1 .wing{top:46%}.building-1 .windows{left:41%;right:17%;height:20%;top:63%}
+.building-1 .door{right:31%;height:24%;width:16%}.building-1 .awning{width:24%;left:48%;top:65%}
+.building-1 .shop-sign {top:40%;left:52%;height:20%;width:26%}
+.building-1 .chimney {left:75%;top:26%;height:13%;width:11%}
+.clock-tower {left:5%;top:18%;width:31%;bottom:8%;border:2px solid #536464;
+  background:linear-gradient(90deg,#f5edcd 0 20%,#d1d9be 22% 75%,#9fb5a1 76%);
+  box-shadow:inset 0 4px #a5bba4,2px 2px #657c6e}
+.clock-tower::before {content:"";position:absolute;left:-18%;right:-18%;bottom:96%;height:39%;clip-path:polygon(50% 0,100% 86%,99% 100%,0 100%,0 86%);background:linear-gradient(118deg,#9cc8b6 0 38%,#709f94 39% 63%,#447975 64%);border-bottom:2px solid #365a59}
+.clock-tower::after {content:"";position:absolute;left:30%;right:30%;bottom:6%;height:22%;border:1px solid #5b726c;background:linear-gradient(90deg,#6a8f88 0 42%,#c2d4b8 44% 56%,#63827a 57%);border-radius:55% 55% 0 0}
+.dial {left:8%;top:13%;width:84%;aspect-ratio:1;border-radius:50%;border:2px solid #56685f;background:radial-gradient(circle,#fff6d5 0 64%,#d8c694 66%);box-shadow:0 1px #918c73}
+.dial::before,.dial::after {content:"";position:absolute;left:47%;bottom:48%;width:8%;height:37%;background:#5b574c;transform-origin:50% 100%}
+.dial::after {height:29%;transform:rotate(112deg)}
+.building-2 .building-art {width:83%}.building-2 .roof {left:4%;right:25%;top:15%;height:30%;background:repeating-linear-gradient(92deg,transparent 0 12%,#e0adbd88 13% 14%,#785770 15%),#b37e9b}
+.building-2 .facade {right:23%}.building-2 .windows {left:12%;right:36%;top:53%}
+.building-2 .door {right:49%;height:31%}.building-2 .awning {left:27%;top:59%}
+.building-2 .shop-sign {left:23%;top:13%;height:31%;width:30%;background:#90627f}
+.reading-wing {right:4%;bottom:12%;height:41%;width:27%;border:2px solid #645d62;background:repeating-linear-gradient(90deg,transparent 0 36%,#b9a2a3 39% 45%),linear-gradient(#abbdc2,#d7e5d7 55%,#c79686 57%);box-shadow:inset -4px 0 #aa9395}
+.reading-wing::before {content:"";position:absolute;inset:-48% -15% 92%;background:linear-gradient(125deg,#d6a5b8 0 45%,#b181a0 46% 65%,#8d698a 66%);clip-path:polygon(48% 0,100% 80%,100% 100%,0 100%,0 80%);border-bottom:2px solid #6c566b}
+.building-3 .roof {top:41%;height:11%;border-radius:12% 10% 3% 3%;background:linear-gradient(#a7bdd3 30%,#728fa6 34%);transform:none}
+.building-3 .facade {top:44%;border-radius:3% 3% 13% 13%;background:linear-gradient(#9bafb4 8%,transparent 10% 83%,#9b9d92 85% 89%,transparent 90%),#d3d5bc}
+.glass-dome {top:10%;left:20%;width:55%;height:34%;border:2px solid #506476;border-radius:80% 80% 4% 4%;
+  background:radial-gradient(ellipse at 30% 30%,#def5dc9c 0 9%,transparent 11%),
+    repeating-linear-gradient(89deg,transparent 0 19%,#455e7f99 20% 22%,#c2dfdb99 23% 24%),
+    linear-gradient(#a2c9cb 0 34%,#709cad 36% 53%,#58829e 55%)}
+.building-3 .chimney {left:77%;top:16%;width:3%;height:29%;background:#525e70;border:0}
+.building-3 .chimney::before {left:-80%;right:-80%;height:23%;border-radius:50%;background:#eebd70}
+.building-3 .shop-sign {left:33%;width:31%;top:48%;height:19%;box-shadow:0 2px #5f6470}
+.building-3 .code-sign {font-size:clamp(10px,2.1cqw,29px)}
+.building-3 .door {height:24%}.building-3 .awning{display:none}
+.plinth::after {content:"";position:absolute;inset:23% 18% 26%;border:1px dashed #7f8e79;border-radius:50%}
+.school-bell {box-shadow:inset -1px -1px #a88448}
+.bell-plaza:hover .school-bell {transform:rotate(-7deg);transform-origin:center top}
+.setup-cover.cover-0 {background-color:#51423e}.setup-cover.cover-1{background-color:#294b4e}
+.setup-cover.cover-2 {background-color:#514152}.setup-cover.cover-3{background-color:#303f5b}
+.setup-cover.cover-4 {background-color:#443955}
+.page .setup-cover {border-bottom-color:#b89e79}
+.panel .personal strong,.result-line strong {color:#423957}
+.cast-details .cast-hero {background-image:linear-gradient(142deg,transparent 60%,#fff5 60.5% 61%,transparent 61.5% 65%,#fff5 65.5% 66%,transparent 66.5%),repeating-linear-gradient(0deg,transparent 0 25px,#fff4 25px 26px)}
+.campus-cast:focus-visible {outline-color:var(--butter)}
+.school-flags {left:42.5%;top:3%;width:15%;height:2.4%;border:solid #756853;border-width:0 0 2px;border-radius:0 0 50% 50%;transform:rotate(3deg)}
+.school-flags::before,.school-flags::after {content:"";position:absolute;top:10%;width:2px;height:135%;background:#7d7057;box-shadow:1px 0 #e8d39e}
+.school-flags::before {left:0}.school-flags::after {right:0}
+.school-flags i {top:65%;left:10%;width:12%;height:115%;background:#bd7058;clip-path:polygon(0 0,100% 9%,46% 100%)}
+.school-flags i:nth-child(2){left:32%;top:92%;background:#579189}
+.school-flags i:nth-child(3){left:56%;top:94%;background:#ac7896}
+.school-flags i:nth-child(4){left:78%;top:67%;background:#6b8aa9}
+@media(max-width:700px){.building-1 .building-art{height:81%}.grove{border-width:1px}.clock-tower,.dial,.glass-dome,.reading-wing{border-width:1.5px}}
